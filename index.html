@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Помощник за Върколаци</title>
+<meta name="claude:search" content="Неофициален помощник за модератора на парти играта Върколаци: Голяма кутия. Избирате броя играчи и персонажите, а приложението подрежда балансиран състав по стойностите на картите, води нощите и дните стъпка по стъпка и предлага сценарии с реплики за разказвача. Тъмна нощна тема с везни под луната. Werewolf moderator app, role balancer, storyteller script.">
+<meta name="theme-color" content="#0c1412">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Yeseva+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a candle-lit game night, hushed and atmospheric, yet a working tool for the moderator
+   IDEA the moderator's notepad and the foil character deck from the box, weighed on a brass scale under the moon
+   PICTURE a scale weighing the village's cards against the monsters' cards, tilting live with the balance sum
+   COLOUR pine-night ground, moon-ivory ink, silver-blue village, ember-red wolves, crimson vampires, straw for the drunk
+   TYPE Yeseva One display + PT Sans text, both with full Cyrillic
+   LAYOUT laptop: controls left, scale and deck right (sticky), role pool below; phone: title, controls, scale, deck, pool; tab bar at the bottom */
+:root{color-scheme:dark;--bg:#0c1412;--bg2:#131e1a;--bg3:#1b2924;--line:#2c3d36;--ink:#ede7d7;--mute:#a3aa9c;--moon:#f2e8c4;--vil:#9fc6d8;--wolf:#e8653f;--vamp:#d64a80;--drunk:#cfc08c;--r:14px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PT Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.01em;margin:0 0 .45em;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px)}
+h2{font-size:24px}
+h3{font-size:19px}
+p{margin:.3em 0 .8em}
+b{font-weight:700}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+svg.ic{width:22px;height:22px;flex:none;fill:currentColor}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:8px max(16px,4vw,env(safe-area-inset-right,0px));padding-top:max(8px,env(safe-area-inset-top,0px))}
+.brand{font-family:"Yeseva One",serif;font-size:22px;display:flex;align-items:center;gap:10px;margin-right:auto;white-space:nowrap}
+.brand svg{width:30px;height:30px}
+nav.tabs{display:flex;gap:4px}
+nav.tabs a{color:var(--mute);text-decoration:none;padding:8px 14px;border-radius:999px;display:flex;align-items:center;gap:8px;min-height:44px}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a[aria-current=page]{background:var(--bg3);color:var(--ink)}
+nav.tabs svg{width:20px;height:20px;fill:currentColor}
+@media(max-width:760px){.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:30}nav.tabs a{flex-direction:column;gap:2px;font-size:13px;padding:6px 10px;border-radius:12px}}
+@media(min-width:761px){body{padding-bottom:32px}}
+main{max-width:1240px;margin:0 auto;padding:22px max(16px,4vw)}
+.view{display:none}
+.view.on{display:block}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.hint{color:var(--mute);font-size:14px;margin:.4em 0}
+.lead{color:var(--mute);max-width:62ch;margin-top:-.2em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn,.primary{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg3);font-weight:700}
+.btn:hover{border-color:var(--mute)}
+.primary{background:var(--moon);color:#15201b;border-color:var(--moon)}
+.primary:hover{background:#fff6d8}
+.primary:disabled{background:var(--bg3);color:var(--mute);border-color:var(--line)}
+.big{width:100%;font-size:17px;min-height:52px}
+.mini{min-height:38px;padding:4px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;font-size:14px;color:var(--mute)}
+.mini:hover{color:var(--ink);border-color:var(--mute)}
+select{min-height:44px;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px;max-width:100%}
+input[type=text]{min-height:44px;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px}
+/* setup */
+.setup{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);grid-template-areas:"basic" "result" "pool"}
+@media(min-width:920px){.setup{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"basic result" "pool result";align-items:start}.s-result{position:sticky;top:78px}}
+.s-basic{grid-area:basic}
+.s-result{grid-area:result}
+.s-pool{grid-area:pool}
+.field{margin:0 0 16px}
+.field>label,.lbl{display:block;font-weight:700;margin-bottom:6px}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--bg3);font-size:26px;line-height:1}
+.stepper output{font-family:"Yeseva One",serif;font-size:52px;line-height:1;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.stepper span{color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--moon);height:32px;margin:4px 0 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute)}
+.seg button.on{background:var(--moon);color:#15201b;border-color:var(--moon);font-weight:700}
+.switch{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.switch input{width:22px;height:22px;accent-color:var(--moon);flex:none}
+.res-card{background:linear-gradient(180deg,#14212a 0%,var(--bg2) 62%);border:1px solid var(--line);border-radius:var(--r);padding:12px 18px 18px}
+svg.scale{display:block;width:100%;height:auto;max-height:300px}
+.tally{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;margin:4px 0 14px}
+.tally div{display:flex;flex-direction:column}
+.tally div:last-child{text-align:right}
+.tally span{color:var(--mute);font-size:14px}
+.tally b{font-family:"Yeseva One",serif;font-weight:400;font-size:30px;line-height:1.1;white-space:nowrap}
+.tally .sum{text-align:center;align-items:center}
+.tally .sum b{font-size:clamp(44px,8vw,60px);color:var(--moon)}
+.verdict{display:inline-block;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700;background:var(--bg3);margin-top:4px}
+.verdict.good{background:color-mix(in srgb,var(--vil) 22%,transparent);color:#d8eef7}
+.verdict.bad{background:color-mix(in srgb,var(--wolf) 22%,transparent);color:#ffd8c9}
+.dgroup{margin-top:12px}
+.dgroup h3{font-size:16px;margin:0 0 4px;font-family:"PT Sans",sans-serif;font-weight:700}
+.drow{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.dn{font-weight:700}
+.dv{color:var(--mute);font-size:14px;white-space:nowrap;text-align:right;min-width:3ch}
+.cnt{display:flex;align-items:center;gap:6px}
+.cnt b{min-width:2ch;text-align:center;font-variant-numeric:tabular-nums;font-size:18px}
+.cnt button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg3);font-size:20px;line-height:1}
+.cnt button:disabled{opacity:.35}
+.cardsum{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-weight:700}
+.extra{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg3)}
+.extra label{display:block;font-weight:700;margin-bottom:6px}
+.warn{list-style:none;margin:12px 0 0;padding:0}
+.warn li{padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--wolf) 16%,transparent);color:#ffd9cb;margin-top:6px;font-size:15px}
+.addrow{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.addrow select{flex:1 1 200px}
+.pgroup{margin-top:14px}
+.pgroup h3{font-size:16px;font-family:"PT Sans",sans-serif;font-weight:700;color:var(--mute);margin:0 0 6px}
+.prow{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;text-align:left;min-height:48px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;margin-bottom:6px}
+.prow .pv{color:var(--mute);font-size:14px;white-space:nowrap}
+.pill{font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
+.prow.st-must{border-color:var(--moon)}
+.prow.st-must .pill{background:var(--moon);color:#15201b;border-color:var(--moon);font-weight:700}
+.prow.st-ok .pill{color:var(--ink)}
+.prow.st-no{opacity:.55}
+.prow.st-no .pn{text-decoration:line-through}
+.prow small{display:block;color:var(--mute);font-size:13px}
+/* game */
+.gband{border-radius:var(--r);padding:16px 18px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;background:linear-gradient(160deg,#172532,#0e1715 70%);border:1px solid var(--line)}
+.gband.day{background:linear-gradient(160deg,#2b3b2f,#15201b 70%)}
+.gband.dusk{background:linear-gradient(160deg,#3a2a2a,#16201c 70%)}
+.gband svg.sky{width:58px;height:58px;flex:none}
+.gband h1{margin:0}
+.gband .sub{color:var(--mute);margin:2px 0 0}
+.gband .ph{display:flex;gap:14px;align-items:center;margin-right:auto}
+.alive{display:flex;flex-wrap:wrap;gap:6px}
+.alive span{padding:4px 10px;border-radius:999px;background:var(--bg3);font-size:14px;white-space:nowrap}
+.glay{display:grid;gap:18px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.glay{grid-template-columns:minmax(0,1fr) 350px;align-items:start}.gside{position:sticky;top:78px;max-height:calc(100svh - 96px);overflow:auto}}
+.read{background:linear-gradient(135deg,#1d2b33,#17221e);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.read .lbl{color:var(--mute);font-weight:400;font-size:14px;margin:0 0 4px}
+.read p{font-size:17px;margin:.2em 0 .6em;max-width:68ch}
+.read p:last-child{margin-bottom:0}
+.step{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.step header{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.step .num{font-family:"Yeseva One",serif;color:var(--mute);font-size:18px;min-width:1.4em}
+.step h3{margin:0}
+.when{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.say{background:var(--bg3);border-radius:10px;padding:10px 12px;color:var(--moon);font-style:italic;margin:0 0 8px}
+.meta{margin:8px 0 2px;font-size:15px}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg3)}
+.chip.on{background:var(--moon);color:#15201b;border-color:var(--moon);font-weight:700}
+.chip:disabled{opacity:.32}
+.chip.dog{border-style:dashed}
+.res{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;font-weight:700;margin:6px 0 0}
+.res svg{width:22px;height:22px;fill:currentColor;flex:none}
+.res.up{background:color-mix(in srgb,var(--wolf) 24%,transparent);color:#ffd6c7}
+.res.down{background:color-mix(in srgb,var(--vil) 20%,transparent);color:#d8eef7}
+.res.na{background:var(--bg3);color:var(--mute)}
+.death{padding:10px 0;border-bottom:1px solid var(--line)}
+.death:last-child{border-bottom:0}
+.death .nm{font-weight:700;font-size:18px}
+.death .cs{color:var(--mute)}
+.death .flav{margin:2px 0 0;color:var(--moon);font-style:italic}
+.rl{font-weight:700;white-space:nowrap}
+.alert{border:1px solid var(--wolf);background:color-mix(in srgb,var(--wolf) 10%,var(--bg2));border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.alert h3{margin-bottom:4px}
+.secret{border:1px dashed var(--vamp);border-radius:12px;padding:10px 12px;margin:10px 0;color:#f6d3e1}
+.win{background:linear-gradient(135deg,#2b2a1c,#1b231d);border:1px solid var(--moon);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.win h2{font-size:clamp(28px,5vw,40px);color:var(--moon)}
+.timer{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.timer output{font-family:"Yeseva One",serif;font-size:46px;line-height:1;font-variant-numeric:tabular-nums;min-width:4.2ch}
+.timer output.late{color:var(--wolf)}
+.timer .seg{flex:1 1 220px}
+.plist{list-style:none;margin:0;padding:0}
+.plist li{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.plist .seat{color:var(--mute);font-variant-numeric:tabular-nums}
+.plist .pname{font-weight:700;overflow-wrap:anywhere}
+.plist .pr{grid-column:2/4;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.plist .pr select{min-height:38px;font-size:15px;padding:4px 8px;flex:1 1 140px}
+.plist li.dead .pname{text-decoration:line-through;color:var(--mute)}
+.tag{font-size:13px;padding:2px 8px;border-radius:999px;background:var(--bg3);white-space:nowrap}
+.blur .rsel,.blur .tag,.blur .rl{filter:blur(7px)}
+.ph2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.ph2 h2{margin:0}
+details.log{margin-top:14px}
+details.log summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details.log ol{margin:0;padding-left:1.2em;color:var(--mute);font-size:14px}
+.names{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));margin:10px 0 16px}
+.names label{display:flex;align-items:center;gap:8px}
+.names label span{color:var(--mute);min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
+.deckline{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.deckline span{padding:4px 10px;border-radius:999px;background:var(--bg3);font-size:14px;white-space:nowrap}
+.pregame{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:920px){.pregame{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
+/* stories */
+.stories{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));margin-top:14px}
+.sc{display:flex;flex-direction:column;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.sc.on{border-color:var(--moon);background:linear-gradient(160deg,#1c2a26,var(--bg2))}
+.sc h3{margin:0}
+.sc .mode{font-size:13px;color:var(--mute)}
+.sc .row{margin-top:auto;padding-top:8px}
+.sfull{margin-top:18px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:920px){.sfull{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.sfull ul{margin:0 0 12px;padding-left:1.1em}
+.sfull li{margin:4px 0;color:var(--ink)}
+.sfull h3{margin-top:12px;font-size:17px;font-family:"PT Sans",sans-serif;font-weight:700;color:var(--mute)}
+/* roles */
+.rwrap{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.rwrap{grid-template-columns:minmax(0,1fr) 330px;align-items:start}}
+.rgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rc{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.rc header{display:flex;align-items:center;gap:10px}
+.rc header svg{width:30px;height:30px;fill:currentColor;flex:none}
+.rc h3{margin:0;flex:1}
+.rc .val{font-family:"Yeseva One",serif;font-size:28px;line-height:1;white-space:nowrap}
+.rc .facts{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--mute)}
+.rc .facts span{background:var(--bg3);padding:2px 8px;border-radius:999px}
+.rc p{margin:.3em 0 0;font-size:15px}
+.rc .rule{color:var(--drunk);font-size:14px}
+.order{margin:0;padding-left:0;list-style:none}
+.order li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.order li span{color:var(--mute);font-variant-numeric:tabular-nums}
+.order small{color:var(--mute)}
+.tips{margin:0;padding-left:1.1em}
+.tips li{margin:6px 0}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--moon);color:#15201b;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+textarea.copy{width:100%;min-height:160px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.5 "PT Sans",sans-serif;margin-top:10px}
+@media(prefers-reduced-motion:no-preference){svg.scale .beam{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}}
+@media(max-width:600px){h1{font-size:30px}.tally b{font-size:24px}.drow{gap:8px}.panel,.res-card{padding:14px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-village" viewBox="0 0 24 24"><path d="M2.5 11.2 12 3l9.5 8.2-1.3 1.5-1.2-1V21h-5.2v-5.6h-3.6V21H5v-9.3l-1.2 1z"/></symbol>
+  <symbol id="i-wolf" viewBox="0 0 24 24"><path d="M5.2 2.6c2.4 5.2 2.2 11.3-1.7 18.7l-1.8-.9C5.3 13.5 5.5 8 3.4 3.4zm6.6-.8c2.1 6 1.7 13-1.3 20.4l-1.9-.7c2.8-7 3.2-13.6 1.3-19zm6.7 1c2.1 5.4 1.7 11.5-1.6 18.4l-1.8-.9c3.1-6.4 3.4-12 1.5-16.9z"/></symbol>
+  <symbol id="i-vamp" viewBox="0 0 24 24"><path d="M2 5.5h20c-.6 3.8-2.8 6.2-5.6 6.6L15 20l-2-7.6h-2L9 20l-1.4-7.9C4.8 11.7 2.6 9.3 2 5.5z"/></symbol>
+  <symbol id="i-drunk" viewBox="0 0 24 24"><path d="M9.5 2h5v4.4l2.3 3.4V22H7.2V9.8l2.3-3.4zm-.3 10v6.5h5.6V12z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M15.5 2.5a9.8 9.8 0 1 0 6 16.4 8.4 8.4 0 0 1-6-16.4z"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><path d="M3 6.2 12.4 3l4.1 12-9.4 3.2zM14.3 4.4l6.7 2.3-3.9 11.5-.7.2z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4c3.4 0 6.2.8 8 2.4V21c-1.8-1.4-4.6-2.2-8-2.2zm18 0v14.8c-3.4 0-6.2.8-8 2.2V6.4C14.8 4.8 17.6 4 21 4z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 4h4v4H3zm6 1h12v2H9zM3 10h4v4H3zm6 1h12v2H9zm-6 5h4v4H3zm6 1h12v2H9z"/></symbol>
+  <symbol id="i-thumb" viewBox="0 0 24 24"><path d="M2 10h4v11H2zm6 11h9.2a2 2 0 0 0 2-1.6l1.6-7.4A2 2 0 0 0 18.8 9.6H14l.9-4.3A2 2 0 0 0 13 3h-.4L8 10z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M11 1h2v4h-2zm0 18h2v4h-2zM1 11h4v2H1zm18 0h4v2h-4zM4.2 5.6l1.4-1.4 2.8 2.8L7 8.4zm11.4 11.4 1.4-1.4 2.8 2.8-1.4 1.4zM4.2 18.4l2.8-2.8 1.4 1.4-2.8 2.8zM15.6 7l2.8-2.8 1.4 1.4L17 8.4z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#f2e8c4"/><circle cx="11" cy="11" r="2.4" fill="#d9cfa6"/><circle cx="20" cy="19" r="3.2" fill="#d9cfa6"/><path d="M5 28c3-6 5-7 7-11l2 3 2-5 2 5 2-3c2 4 4 5 7 11z" fill="#0c1412"/></svg>Върколаци</div>
+  <nav class="tabs" aria-label="Раздели">
+    <a href="#setup"><svg><use href="#i-cards"/></svg>Подготовка</a>
+    <a href="#game"><svg><use href="#i-moon"/></svg>Водене</a>
+    <a href="#stories"><svg><use href="#i-book"/></svg>Сценарии</a>
+    <a href="#roles"><svg><use href="#i-list"/></svg>Персонажи</a>
+  </nav>
+</header>
+
+<main>
+  <section id="v-setup" class="view" aria-labelledby="h-setup">
+    <div class="setup">
+      <div class="s-basic panel">
+        <h1 id="h-setup">Подготовка на играта</h1>
+        <div class="field">
+          <label for="nRange">Играчи без модератора</label>
+          <div class="stepper"><button data-act="n:-1" aria-label="Един играч по-малко">−</button><output id="n">10</output><button data-act="n:1" aria-label="Един играч повече">+</button><span>играчи</span></div>
+          <input type="range" id="nRange" min="5" max="50" value="10">
+        </div>
+        <div class="field">
+          <span class="lbl">Срещу селото играят</span>
+          <div class="seg"><button data-act="mode:wolves">Върколаци</button><button data-act="mode:vampires">Вампири</button><button data-act="mode:both">И двата отбора</button></div>
+        </div>
+        <div class="field">
+          <span class="lbl">Опит на групата</span>
+          <div class="seg"><button data-act="exp:new">Нови играчи</button><button data-act="exp:mixed">Смесена</button><button data-act="exp:pro">Опитни</button></div>
+          <p class="hint" id="expHint"></p>
+        </div>
+        <div class="field">
+          <span class="lbl">Специални персонажи</span>
+          <div class="seg"><button data-act="dens:few">Малко</button><button data-act="dens:normal">Нормално</button><button data-act="dens:many">Много</button></div>
+        </div>
+        <label class="switch"><input type="checkbox" id="openMayor"> Кметът се избира с открито гласуване (вариант)</label>
+        <button class="primary big" data-act="gen" style="margin-top:10px">Разбъркай нов състав</button>
+      </div>
+
+      <div class="s-result">
+        <div class="res-card">
+          <svg class="scale" id="scale" viewBox="0 0 400 270" role="img" aria-label="Везни: стойността на картите на селото срещу тази на чудовищата"></svg>
+          <div class="tally" id="tally"></div>
+          <div id="deck"></div>
+          <ul class="warn" id="warn"></ul>
+          <div class="row" style="margin-top:14px"><button class="btn" data-act="copy">Копирай списъка</button><button class="primary" data-act="go:game" style="flex:1">Към воденето</button></div>
+          <div id="copyBox"></div>
+        </div>
+      </div>
+
+      <div class="s-pool panel">
+        <h2>Кои персонажи може да участват</h2>
+        <p class="hint">Натиснете персонаж, за да смените: може → задължително → без. Селяните, върколаците и вампирите се добавят автоматично.</p>
+        <div id="pool"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-game" class="view" aria-label="Водене на играта"><div id="game"></div></section>
+  <section id="v-stories" class="view" aria-label="Сценарии"><div id="stories"></div></section>
+  <section id="v-roles" class="view" aria-label="Персонажи"><div id="roles"></div></section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+
+/* ---------- data from the rulebook (values, counts, night order) ---------- */
+const TEAMS={village:{n:'Селото',c:'var(--vil)',i:'village'},wolves:{n:'Върколаци',c:'var(--wolf)',i:'wolf'},vamps:{n:'Вампири',c:'var(--vamp)',i:'vamp'},drunk:{n:'Неясна принадлежност',c:'var(--drunk)',i:'drunk'}};
+const R={
+ villager:{n:'Селянин',t:'village',v:1,max:24,a:'Няма специално умение. Участва в обсъжданията и гласува, за да открие върколаците и вампирите.'},
+ werewolf:{n:'Върколак',t:'wolves',v:-6,max:6,a:'Първата нощ върколаците се разпознават. Всяка нощ избират заедно жертва, която умира в началото на деня. Не могат да изберат върколак. Ако не се разберат – няма жертва.'},
+ vampire:{n:'Вампир',t:'vamps',v:-6,max:6,a:'Всяка нощ вампирите избират заедно кого да ухапят. Ухапаният не разбира и умира чак в края на следващия ден. Не могат да изберат вампир.'},
+ seer:{n:'Гадателка',t:'village',v:7,max:1,a:'Всяка нощ посочва един играч. Модераторът показва с палец дали е върколак или вампир.',rule:'Във всяка игра трябва Гадателка или Оракул.'},
+ oracle:{n:'Оракул',t:'village',v:7,max:1,a:'Като Гадателката: всяка нощ научава дали посоченият играч е върколак или вампир.',rule:'Във всяка игра трябва Гадателка или Оракул.'},
+ witch:{n:'Вещица',t:'village',v:5,max:1,a:'Вижда нощната жертва. Има една лечебна отвара (спасява жертвата, може и себе си) и една отрова (посоченият умира в началото на деня). Всяка е за веднъж; може и двете в една нощ.'},
+ healer:{n:'Лечител',t:'village',v:3,max:1,a:'Всяка нощ избира друг играч. Ако той е жертвата на върколаците или вампирите, оцелява. Не може да пази един и същ играч две поредни нощи и не спира отрова или други умения.'},
+ hunter:{n:'Ловец',t:'village',v:3,max:1,a:'Когато бъде обявена смъртта му, веднага застрелва друг играч по свой избор – без обсъждане.'},
+ redhood:{n:'Червена шапчица',t:'village',v:3,max:1,a:'Докато Ловецът е жив, върколаците и вампирите не могат да я убият. Може да умре от отрова, на бесилото или от изстрела на Ловеца.',rule:'Само заедно с Ловеца.'},
+ cupid:{n:'Купидон',t:'village',v:-2,max:1,a:'Първата нощ избира двама влюбени (може и себе си). Ако единият умре, умира и другият. Влюбени от различни отбори печелят само ако останат единствени живи.',rule:'Печели със селото, но стойността му е отрицателна.'},
+ mayor:{n:'Кмет',t:'village',v:2,max:1,a:'При равен вот гласът му се брои двойно, без да се разкрива кой е. Вариант: кметът се избира с открито гласуване и предава картата си, ако умре.'},
+ priest:{n:'Свещеник',t:'village',v:3,max:1,a:'Веднъж в играта благославя друг играч. До края на играта той не може да умре през нощта – нито от атака, ухапване, отрова, Убиеца на вампири или меча. Благословеният не знае.',rule:'Само ако има Ковач, Убиец на вампири или Вещица.'},
+ cook:{n:'Готвач',t:'village',v:4,max:1,a:'Не може да бъде убит от върколаци или вампири. Ако го изберат, модераторът обявява, че никой не е пострадал, и не издава Готвача.'},
+ smith:{n:'Ковач',t:'village',v:2,max:1,a:'Веднъж в играта изковава меч и го дава на друг играч. Той веднага посочва някого, който умира в началото на деня.'},
+ insomniac:{n:'Неспяща',t:'village',v:3,max:1,a:'В края на всяка нощ научава дали поне един от двамата ѝ живи съседи е бил активен през нощта – но не кой.'},
+ slayer:{n:'Убиец на вампири',t:'village',v:3,max:1,a:'Всяка нощ може да ловува: посоченият умира в началото на деня. Ако убие някой, който не е върколак или вампир, губи умението си.'},
+ investigator:{n:'Следователка',t:'village',v:3,max:1,a:'Веднъж в играта посочва трима живи играчи, седнали един до друг (без себе си), и научава дали сред тях има поне един върколак или вампир.'},
+ drunk:{n:'Пияница',t:'drunk',v:-2,max:1,a:'Не знае истинската си роля. Във втората нощ модераторът му показва отделена карта и той я играе до края. Ако е върколак или вампир – печели с тях, иначе – със селото.',rule:'За групи с опит. Изисква 1 отделена карта.'},
+ cat:{n:'Улична котка',t:'village',v:6,max:1,promo:1,a:'Промо. Събужда се първа всяка нощ и минава при нов собственик. Попадне ли при върколак или вампир, двамата изчезват на сутринта. Първият собственик получава карта Селянин.',rule:'Изисква 1 допълнителна карта Селянин.'},
+ dog:{n:'Куче пазач',t:'village',v:2,max:1,promo:1,a:'Промо. Стои открито пред кмета; докато е живо, кметът не може да бъде линчуван. Кучето може да бъде нападнато, линчувано или спасено като отделен играч.',rule:'Само с вариант „открит кмет“.'}
+};
+const ORDER=['werewolf','vampire','villager','seer','oracle','witch','healer','hunter','redhood','cupid','mayor','priest','cook','smith','insomniac','slayer','investigator','drunk','cat','dog'];
+const SPECIALS=ORDER.filter(k=>!['werewolf','vampire','villager'].includes(k));
+const NIGHT=[['cat','преди всички, всяка нощ'],['drunk','само втората нощ'],['cupid','само първата нощ'],['priest',''],['werewolf',''],['vampire',''],['seer',''],['oracle',''],['witch',''],['healer',''],['investigator',''],['slayer',''],['smith',''],['hunter','само първата нощ'],['redhood','само първата нощ'],['cook','само първата нощ'],['mayor','само първата нощ'],['insomniac','']];
+const RANGE={new:{a:1,b:3,t:2,l:'нови играчи'},mixed:{a:-1,b:1,t:0,l:'смесена група'},pro:{a:-3,b:-1,t:-2,l:'опитни играчи'}};
+const DENS={few:.2,normal:.35,many:.55};
+const CAUSE={wolves:'жертва на върколаците',bite:'ухапване от вампир',poison:'отровата на Вещицата',sword:'ковашкия меч',slayer:'Убиеца на вампири',cat:'изчезна с уличната котка',love:'разбито сърце',hunter:'изстрела на Ловеца',lynch:'бесилото',manual:'отбелязано ръчно'};
+const WIN={village:'Селото печели!',wolves:'Върколаците печелят!',vamps:'Вампирите печелят!',lovers:'Влюбените печелят!',draw:'Равенство'};
+const SAY={
+ sleep:'„Денят свърши. Всички затворете очи.“',
+ cat1:'„Улична котко, събуди се. Посочи на кого да отиде котката.“',
+ catN:'„Който пази котката – събуди се и посочи новия ѝ стопанин.“ Докоснете новия стопанин по рамото.',
+ drunk:'„Пияницо, събуди се. Спомни си кой си всъщност.“ … „Заспивай.“',
+ cupid:'„Купидоне, събуди се. Посочи двама, които да се влюбят – може и себе си. … Заспивай.“ Обиколете всички и докоснете влюбените: „Отворете очи и се погледнете. Ако единият умре, умира и другият. Заспивайте.“',
+ priest:'„Отче, събуди се. Искаш ли да благословиш някого? … Заспивай.“',
+ werewolf:'„Върколаци, събудете се и се огледайте. Изберете заедно жертва. … Заспивайте.“',
+ vampire:'„Вампири, събудете се. Изберете заедно кого да ухапете. … Заспивайте.“',
+ seer:'„Гадателко, събуди се. Посочи някого – ще ти покажа дали е върколак или вампир. … Заспивай.“',
+ oracle:'„Оракуле, събуди се. Посочи някого – ще ти покажа дали е върколак или вампир. … Заспивай.“',
+ witch:'„Вещице, събуди се. Ето жертвата от тази нощ. Ще я спасиш ли? Ще отровиш ли някого? … Заспивай.“',
+ healer:'„Лечителю, събуди се. Кого ще пазиш тази нощ? … Заспивай.“',
+ investigator:'„Следователко, събуди се. Искаш ли да разследваш трима съседи? … Заспивай.“',
+ slayer:'„Убиецо на вампири, събуди се. Ще ловуваш ли тази нощ? … Заспивай.“',
+ smith:'„Ковачо, събуди се. Ще изковеш ли меч – и за кого? … Заспивай.“',
+ sword:'Докоснете получателя: „Мечът е изкован. Ти, когото докоснах, отвори очи и посочи кого да посечеш. … Мечът се счупи. Заспивай.“',
+ hunter:'„Ловецо, събуди се. … Заспивай.“',
+ redhood:'„Червена шапчице, събуди се. … Заспивай.“',
+ cook:'„Готвачо, събуди се. … Заспивай.“',
+ mayor:'„Кмете, събуди се. … Заспивай.“',
+ insomniac:'„Неспяща, събуди се. Ще ти покажа дали някой от съседите ти е бил буден. … Заспивай.“',
+ dawn:'„Нощта свърши. Всички отворете очи.“'
+};
+
+/* ---------- scenarios: original stories for the storyteller ---------- */
+const GEN={night:['Нощта пада. Всички затворете очи.'],dawn:['Утрото настъпи. Всички отворете очи.'],death:['{name} не доживя до сутринта.'],quiet:['Тази нощ никой не е изяден.'],bite:['Слънцето залезе и {name} рухна на земята. По шията личат две малки рани.'],nobite:['Слънцето залезе. Тази вечер никой не умря от ухапване.'],lynch:['Селото реши: {name} отива на бесилото.'],end:{village:'Селото победи! Злото е прогонено.',wolves:'Върколаците победиха – селото е тяхно.',vamps:'Вампирите победиха – селото е тяхно.',lovers:'Двамата влюбени останаха единствени живи – само те двамата срещу целия свят.',draw:'Никой не остана, за да разкаже какво се случи.'}};
+const STORIES=[
+{id:'chernodol',t:'Мъгла над Чернодол',mode:'wolves',tag:'Класическа игра с върколаци – подходяща за всяка група.',set:{mode:'wolves'},must:[],
+ intro:'Чернодол е последното село преди гората – там, където пътят свършва и започват вековните дъбове. От три седмици по склоновете се спуска гъста мъгла, която не се вдига дори по пладне. Овчарите намират разкъсани агнета, а кучетата вият срещу нещо, което никой не вижда. Тази вечер всички се събраха на мегдана, защото вече няма съмнение: някой от вас не е човек. Когато мъглата падне, селото заспива – но не всички в него спят.',
+ night:['Мъглата се спуска над покривите и пълзи между оградите. Чернодол заспива.','Някъде в гората изпращя клон. Всички затворете очи.','Луната се скри зад облак. Кепенците се затварят един по един.'],
+ dawn:['Църковната камбана бие. Мъглата бавно се оттегля към гората.','Петлите пропяха. Селото се събужда – но не цялото.','Слънцето пробива мъглата и разкрива следите от нощта.'],
+ death:['{name} не се появи на чешмата тази сутрин. На портата личат дълбоки следи от нокти.','Овчарите откриха {name} край кошарите. Мъглата е погълнала всички следи.','Вратата на {name} е разбита, а в къщата е тихо.','В мъглата се чу вик – този на {name}. После настъпи тишина.'],
+ quiet:['Тази нощ само вятърът обиколи къщите. Никой не е изяден.','Кучетата лаяха до зори, но всички са на мегдана.'],
+ lynch:['Селото реши: {name} отива на бесилото под стария бук.','Гласовете са преброени. {name} напуска Чернодол завинаги.','Въжето е опънато. Последната дума е на {name}.'],
+ end:{village:'Последният звяр падна. Мъглата над Чернодол се вдига за пръв път от седмици и селото най-сетне спи спокойно.',wolves:'Над празните къщи на Чернодол отеква вой. Отсега нататък селото принадлежи на гората.'}},
+{id:'luna',t:'Кървава луна',mode:'wolves',tag:'За опитни играчи – повече напрежение и по-малко милост.',set:{mode:'wolves',exp:'pro'},must:['hunter','witch'],
+ intro:'Баба Стана помни три поколения назад и казва, че веднъж на сто години луната се облива в кръв. Тогава звярът в човека не може да се сдържи – и не иска. Тази нощ е затъмнение. Небето е чисто, луната виси ниско над нивите и бавно почервенява. Ловецът зареди пушката, вещицата свари отварите си, а всички останали гледат съседите си по нов начин.',
+ night:['Луната се обагря в червено. Всички затворете очи.','Над нивите се спуска червена светлина. Селото заспива неспокойно.','Вятърът носи мирис на желязо. Затворете очи.'],
+ dawn:['Луната избледня и слънцето изгря. Отворете очи – ако можете.','Утрото е сиво и студено. Селото брои своите.'],
+ death:['Под червената луна {name} не намери къде да се скрие.','На прага на {name} остана само разкъсано наметало.','Кучетата на {name} мълчат – а това е по-страшно от лай.','Кървава диря води от нивата до дома на {name}.'],
+ quiet:['Луната стоя червена цяла нощ, но никой не загина. Дали звярът изчаква?'],
+ lynch:['Тълпата е безмилостна: {name} отива на бесилото.','Под червеното небе селото произнесе присъда над {name}.'],
+ end:{village:'Затъмнението свърши. Луната отново е бяла, а селото оцеля – този път.',wolves:'Червената луна залязва над мъртвото село. Глутницата вие победоносно.'}},
+{id:'svatba',t:'Сватба в Медена поляна',mode:'any',tag:'История за любов и кръв – с Купидон.',set:{},must:['cupid'],
+ intro:'Цялата Медена поляна е на сватба. Тъпаните бият от обяд, хорото се вие около кладенеца, а виното тече като вода. Младоженците се кълнат, че нищо няма да ги раздели – дори смъртта. Но докато гостите вдигат наздравици, в сянката зад плевнята някой облизва устни. Тази нощ любовта е силна. Толкова силна, че ако единият от влюбените загине, другият няма да го надживее.',
+ night:['Музиката утихва и последните гости се прибират. Затворете очи.','Свещите на сватбената трапеза догарят. Медена поляна заспива.','Кумът заключи портата. Всички затворете очи.'],
+ dawn:['Утрото след сватбата е тежко, но всички стават. Почти всички.','Петлите пропяха над разхвърляната трапеза. Отворете очи.'],
+ death:['Сватбеното цвете на {name} лежи в калта пред плевнята.','{name} излезе да подиша чист въздух и не се върна.','Под трапезата намериха обувката на {name}.','Гайдата замлъкна насред хорото, когато видяха какво е станало с {name}.'],
+ quiet:['Нощта мина в песни и сънища. Никой не е изяден.'],
+ lynch:['Гостите решиха: {name} няма да дочака края на празника.','Вместо наздравица – присъда. {name} отива на бесилото.'],
+ end:{village:'Празникът продължава три дни и три нощи. Чудовищата са прогонени, а любовта победи.',wolves:'Сватбената трапеза остана недокосната. Глутницата празнува вместо гостите.',vamps:'На зазоряване гостите са бледи и тихи. Сватбата продължава – но вече за други господари.',lovers:'Двамата влюбени остават сами сред празните маси. Светът е техен – и никой друг няма да го сподели.'}},
+{id:'yavorets',t:'Кулата над Яворец',mode:'vampires',tag:'Вампирска история – смъртта идва чак вечерта.',set:{mode:'vampires'},must:['cook'],
+ intro:'Над Яворец от сто години стои празна болярска кула. Миналия месец в прозореца ѝ светна свещ – пристигнал е странник с черна карета, който плаща щедро и излиза само нощем. Оттогава хората се будят бледи и уморени, а някои не доживяват до вечерта. Чесънът на пазара свърши за един ден. Готвачът в кръчмата слага по три скилидки във всяко ядене, а свещеникът не спи. Кой в селото вече служи на новия господар?',
+ night:['В кулата над Яворец светва свещ. Всички затворете очи.','Черната карета изтрополява по калдъръма. Селото заспива.','Прилепи кръжат над комина на кръчмата. Затворете очи.'],
+ dawn:['Камбаната бие и слънцето прогонва сенките. Засега.','Утрото е бледо като лицата ви. Отворете очи.'],
+ death:['{name} не дочака утрото.','На вратата на {name} някой е заковал венец от чесън – твърде късно.'],
+ bite:['Слънцето залезе и {name} рухна на прага. На шията личат две малки рани.','Привечер {name} пребледня, прошепна нещо за кулата и повече не проговори.','Свещта в кулата светна отново – а животът на {name} угасна заедно със залеза.'],
+ nobite:['Слънцето залезе, а всички са живи. Вампирите останаха гладни – или се крият.'],
+ quiet:['Нощта мина тихо. Твърде тихо.'],
+ lynch:['Селото реши: {name} отива на бесилото, преди да е станало твърде късно.','С кол и молитва селото се прощава с {name}.'],
+ end:{village:'Кулата над Яворец гори до зори. Странникът изчезна, а селото отново спи на отворени прозорци.',vamps:'Камбаната на Яворец повече не бие. В кулата има празник, а гости са всички жители на селото.'}},
+{id:'zima',t:'Зимата, в която реката замръзна',mode:'vampires',tag:'Откъснато от света село и дълги нощи.',set:{mode:'vampires',dens:'many'},must:['insomniac','investigator'],
+ intro:'Снегът затрупа прохода още през ноември и Брезовец остана откъснат от света. Нощите са дълги по шестнайсет часа, свещите свършват, а реката замръзна до дъно. Хората се събират край една обща пещ и разказват стари истории за мъртъвци, които се връщат за своите. Тази зима някои от историите са истина. Някой край пещта не мръзне, колкото и да вее навън.',
+ night:['Виелицата бие по капаците. Всички затворете очи.','Пещта догаря, а снегът затрупва прозорците. Брезовец заспива.'],
+ dawn:['Сивото утро едва пробива облаците. Отворете очи.','Снегът спря за малко. Селото излиза да брои следите.'],
+ death:['Следите в снега водят до вратата на {name} – и никъде другаде.','{name} остана навън в бурята. Намериха само шала.'],
+ bite:['Когато мракът падна, {name} се оплака от студ, легна до пещта и не стана повече.','Бледо като снега беше лицето на {name} в края на деня.'],
+ nobite:['Мракът падна, а всички са край пещта. Тази вечер никой не изстина.'],
+ lynch:['Селото реши: {name} ще остане навън в бурята.','Вратата се отвори и {name} излезе в бурята – завинаги.'],
+ end:{village:'Пролетта идва късно, но идва. Реката се пропуква, а Брезовец е свободен.',vamps:'Когато снегът се стопи, пътниците намират Брезовец празен. Само в мазетата нещо шепне.'}},
+{id:'enyovden',t:'Нощта срещу Еньовден',mode:'both',tag:'Три отбора: върколаци, вампири и село.',set:{mode:'both'},must:['witch','seer'],
+ intro:'Нощта срещу Еньовден е най-късата в годината – и най-опасната. Билките, набрани до изгрев, лекуват всичко, затова селото е пълно с билкари от цялата околия. Но с тях са дошли и други гости: глутница от северните букаци и стари кръвопийци от южните гробища. Двете зли сили не се търпят, а селото е точно между тях. До сутринта на Еньовден ще остане само един отбор.',
+ night:['Огньовете на поляната догарят. Всички затворете очи.','Билкарите се прибират с пълни кошници. Селото заспива.'],
+ dawn:['Еньовденското слънце изгрява и росата блести по билките. Отворете очи.','Утрото мирише на здравец и кръв.'],
+ death:['В кошницата на {name} останаха само билки.','Росата край реката е червена. Там намериха {name}.'],
+ bite:['Слънцето залезе и {name} се отпусна сред билките – с бледо лице и две рани на шията.','По залез {name} падна насред хорото и повече не стана.'],
+ lynch:['Селото реши: {name} няма да види изгрева.','Огънят на поляната беше запален за {name}.'],
+ end:{village:'И двете зли сили паднаха. Селото посреща Еньовден с песни и билки.',wolves:'Глутницата прогони и хората, и кръвопийците. Поляните са нейни.',vamps:'Кръвопийците надживяха и вълците, и хората. Еньовден вече няма да изгрее тук.'}},
+{id:'tiho',t:'Първа нощ в Тихо поле',mode:'any',tag:'Кротко начало за нови играчи и деца.',set:{exp:'new',dens:'few'},must:['seer'],
+ intro:'Тихо поле е толкова спокойно село, че никой не заключва вратата си. Но вчера в гората намериха огромни следи, а най-старият пастир се кълне, че е видял вълк да ходи на два крака. Погледнете внимателно картата си и не я показвайте на никого. Сред вас има чудовища – но има и хора с дарби, които ще помогнат на селото. Слушайте, питайте и вярвайте на очите си.',
+ night:['Слънцето залезе. Време е за сън – затворете очи.','Щурците пеят, а селото заспива.'],
+ dawn:['Добро утро, Тихо поле! Отворете очи.','Слънцето изгря. Да видим какво се е случило през нощта.'],
+ death:['{name} не се събуди тази сутрин.','Пред къщата на {name} има големи следи от лапи.'],
+ quiet:['Добри новини: тази нощ никой не е пострадал!'],
+ lynch:['Селото реши: {name} напуска играта.','Гласуването приключи. {name} обръща картата си.'],
+ end:{village:'Браво, селяни! Чудовищата са открити и Тихо поле отново е тихо.',wolves:'Върколаците бяха по-хитри този път. Реванш в следващата игра?',vamps:'Вампирите бяха по-хитри този път. Реванш в следващата игра?'}}
+];
+const MODE_NAME={wolves:'Върколаци',vampires:'Вампири',both:'Три отбора',any:'Всеки режим'};
+
+/* ---------- state ---------- */
+const KEY='vrk-pomoshtnik-v1';
+const fresh=()=>({v:1,setup:{n:10,mode:'wolves',exp:'mixed',dens:'normal',openMayor:false,pool:Object.fromEntries(SPECIALS.map(k=>[k,['drunk','cat','dog'].includes(k)?'no':'ok'])),deck:null,extra:null,dog:false,err:null},names:[],game:null,story:'chernodol',hide:false,hist:[]});
+let S=fresh();
+function load(d){
+  let raw=d&&d.v===1?d:null;
+  if(!raw){try{raw=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){raw=null}}
+  const f=fresh();
+  if(raw&&raw.v===1){const o=Object.assign(f,raw);o.setup=Object.assign(fresh().setup,raw.setup||{});o.setup.pool=Object.assign(fresh().setup.pool,(raw.setup||{}).pool||{});return o}
+  return f;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2200)}
+
+/* ---------- setup: balancing ---------- */
+function tally(st){
+  const d=st.deck||{};let pos=0,neg=0,cards=0;const L=[],Rt=[];
+  for(const k of ORDER){const c=d[k]||0;if(!c)continue;cards+=c;const v=R[k].v*c;if(R[k].v>0){pos+=v;for(let i=0;i<c;i++)L.push(R[k].t)}else{neg+=v;for(let i=0;i<c;i++)Rt.push(R[k].t)}}
+  if(st.openMayor){pos+=R.mayor.v;L.push('village');if(st.dog){pos+=R.dog.v;L.push('village')}}
+  return{pos,neg,sum:pos+neg,cards,L,R:Rt};
+}
+const allowed=(st,k)=>st.pool[k]!=='no'&&!(k==='mayor'&&st.openMayor)&&k!=='dog';
+function extraCands(st){
+  const d=st.deck||{},out=[];
+  for(const k of ORDER){
+    if(['drunk','cat','dog'].includes(k))continue;
+    if(k==='werewolf'&&st.mode==='vampires')continue;
+    if(k==='vampire'&&st.mode==='wolves')continue;
+    if(SPECIALS.includes(k)&&!allowed(st,k))continue;
+    const used=(d[k]||0)+(k==='villager'&&d.cat?1:0);
+    if(used<R[k].max)out.push(k);
+  }
+  return out;
+}
+function gen(){
+  const st=S.setup,n=st.n,useW=st.mode!=='vampires',useV=st.mode!=='wolves',both=st.mode==='both';
+  const ok=k=>allowed(st,k);
+  const must=SPECIALS.filter(k=>ok(k)&&st.pool[k]==='must'),opt=SPECIALS.filter(k=>ok(k)&&st.pool[k]==='ok');
+  const tE=both?Math.max(3,n/7):Math.max(1,n/4),minE=both?3:1,target=RANGE[st.exp].t;
+  const J=[-1,0,0,0,1],j=()=>J[Math.floor(Math.random()*5)];
+  st.dog=st.openMayor&&st.pool.dog!=='no';
+  let best=null;
+  for(let it=0;it<3000;it++){
+    const w=useW?clamp(Math.round(tE)+j(),minE,6):0,v=useV?clamp(Math.round(tE)+j(),minE,6):0;
+    const ds=Math.max(1,Math.round((n-w-v)*DENS[st.dens]));
+    const k=clamp(ds+j()-must.length,0,opt.length);
+    const sp=new Set([...must,...shuffle(opt.slice()).slice(0,k)]);
+    if(!sp.has('seer')&&!sp.has('oracle')){const c=['seer','oracle'].filter(ok);if(c.length)sp.add(pick(c))}
+    if(sp.has('redhood')&&!sp.has('hunter')){if(ok('hunter'))sp.add('hunter');else sp.delete('redhood')}
+    if(sp.has('priest')&&!['smith','slayer','witch'].some(x=>sp.has(x))){const c=['smith','slayer','witch'].filter(ok);if(c.length)sp.add(pick(c));else sp.delete('priest')}
+    const vil=n-w-v-sp.size;
+    if(vil<0||vil+(sp.has('cat')?1:0)+(sp.has('drunk')?1:0)>24)continue;
+    const deck={};if(w)deck.werewolf=w;if(v)deck.vampire=v;if(vil)deck.villager=vil;sp.forEach(x=>deck[x]=1);
+    const s=tally({...st,deck}).sum;
+    const sc=3*Math.abs(s-target)+4*(Math.abs(w-(useW?tE:0))+Math.abs(v-(useV?tE:0)))+1.2*Math.abs(sp.size-ds)+(vil<2&&n>=8?5:0)+Math.random()*2;
+    if(!best||sc<best.sc)best={sc,deck};
+  }
+  st.deck=best?best.deck:null;
+  st.err=best?null:'Няма достатъчно карти за толкова играчи с избраните персонажи. Позволете още персонажи или включете и вампирите.';
+  st.extra=st.deck&&st.deck.drunk?pick(extraCands(st)):null;
+}
+function checks(st){
+  if(st.err)return[st.err];
+  const d=st.deck||{},w=[],tot=Object.values(d).reduce((a,b)=>a+b,0),sum=tally(st).sum,rg=RANGE[st.exp];
+  if(tot!==st.n)w.push(`Картите са ${tot}, а играчите – ${st.n}.`);
+  if(!(d.werewolf||d.vampire))w.push('Няма нито един върколак или вампир.');
+  if(!d.seer&&!d.oracle)w.push('Правилата искат Гадателка или Оракул във всяка игра.');
+  if(d.redhood&&!d.hunter)w.push('Червената шапчица се слага само заедно с Ловеца.');
+  if(d.priest&&!(d.smith||d.slayer||d.witch))w.push('Свещеникът се слага само ако има Ковач, Убиец на вампири или Вещица.');
+  if(st.mode==='both'&&((d.werewolf||0)<3||(d.vampire||0)<3))w.push('С три отбора трябват поне 3 върколака и 3 вампира.');
+  if(d.drunk&&!st.extra)w.push('Пияницата има нужда от една отделена карта.');
+  for(const k of ORDER){const need=(d[k]||0)+(st.extra===k?1:0)+(k==='villager'&&d.cat?1:0);if(need>R[k].max)w.push(`В кутията няма ${need} карти „${R[k].n}“ (има ${R[k].max}).`)}
+  if((d.villager||0)<2&&st.n>=8)w.push('Добре е в играта да има поне няколко Селяни.');
+  if(st.mode!=='both'&&sum>rg.b+2&&((d.werewolf||0)>=6||(d.vampire||0)>=6))w.push('При толкова играчи 6 карти за злото не стигат за баланс – изберете „И двата отбора“.');
+  if(st.mode==='both'&&sum<rg.a-3)w.push('Три отбора са твърде силни за толкова малко играчи – играйте така от около 16 души нагоре.');
+  return w;
+}
+
+/* ---------- setup: rendering ---------- */
+const ic=(t,cls='ic')=>`<svg class="${cls}" style="color:${TEAMS[t].c}" aria-hidden="true"><use href="#i-${TEAMS[t].i}"/></svg>`;
+function drawScale(t){
+  const s=$('#scale');if(!s)return;
+  const a=clamp(t.sum*1.6,-14,14)*Math.PI/180,cx=200,cy=78,L=128;
+  const lx=cx-L*Math.cos(a),ly=cy+L*Math.sin(a),rx=cx+L*Math.cos(a),ry=cy-L*Math.sin(a);
+  const col={village:'#9fc6d8',wolves:'#e8653f',vamps:'#d64a80',drunk:'#cfc08c'};
+  const pan=(x,y,cards)=>{
+    const by=y+78,per=9,shown=cards.slice(0,18),rects=[];
+    shown.forEach((tm,i)=>{const row=Math.floor(i/per),k=i%per,cnt=Math.min(per,shown.length-row*per),off=k-(cnt-1)/2,px=x+off*10,py=by-14-row*11;rects.push({row,s:`<rect x="${(px-6).toFixed(1)}" y="${py.toFixed(1)}" width="12" height="20" rx="2" fill="${col[tm]}" stroke="#0c1412" stroke-width="1.3" transform="rotate(${(off*4).toFixed(1)} ${px.toFixed(1)} ${(py+20).toFixed(1)})"/>`})});
+    rects.sort((p,q)=>q.row-p.row);
+    return `<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${(x-52).toFixed(1)} ${by.toFixed(1)}M${x.toFixed(1)} ${y.toFixed(1)}L${(x+52).toFixed(1)} ${by.toFixed(1)}" stroke="#b9b293" stroke-width="1.4"/>${rects.map(r=>r.s).join('')}<path d="M${(x-62).toFixed(1)} ${by.toFixed(1)}Q${x.toFixed(1)} ${(by+36).toFixed(1)} ${(x+62).toFixed(1)} ${by.toFixed(1)}Z" fill="url(#brass)"/><path d="M${(x-62).toFixed(1)} ${by.toFixed(1)}H${(x+62).toFixed(1)}" stroke="#f6e6b2" stroke-width="1.5"/>`;
+  };
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  let pines='';for(let i=0;i<16;i++){const x=rnd()*400,sc=.6+rnd()*.7;pines+=`<use href="#pine" transform="translate(${x.toFixed(1)} ${(236-sc*10).toFixed(1)}) scale(${sc.toFixed(2)})"/>`}
+  s.innerHTML=`<defs><linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7d28f"/><stop offset="1" stop-color="#7d6330"/></linearGradient><linearGradient id="post" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f0dc9c"/><stop offset="1" stop-color="#8a6f37"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#f2e8c4" stop-opacity=".3"/><stop offset="1" stop-color="#f2e8c4" stop-opacity="0"/></radialGradient><path id="pine" d="M0-40 9-18H4l10 18H-14L-4-18h-5z" fill="#091310"/></defs>
+  <circle cx="200" cy="66" r="130" fill="url(#glow)"/>
+  <circle cx="200" cy="62" r="44" fill="#f2e8c4"/><circle cx="185" cy="52" r="8" fill="#e2d6a9"/><circle cx="214" cy="74" r="11" fill="#e2d6a9"/><circle cx="216" cy="44" r="5" fill="#e2d6a9"/>
+  <path d="M0 232Q70 206 150 226T300 218T400 226V270H0Z" fill="#0f1c17"/>${pines}<path d="M0 248Q120 236 220 246T400 244V270H0Z" fill="#0a1310"/>
+  <rect x="195" y="78" width="10" height="160" rx="3" fill="url(#post)"/>
+  <path d="M152 262H248L232 238H168Z" fill="url(#post)"/><path d="M152 262H248" stroke="#5b4722" stroke-width="2"/>
+  ${pan(lx,ly,t.L)}${pan(rx,ry,t.R)}
+  <line class="beam" x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="url(#post)" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="200" cy="78" r="9" fill="#f0dc9c" stroke="#5b4722" stroke-width="2"/>`;
+}
+function verdict(sum,exp){const r=RANGE[exp];if(sum>=r.a&&sum<=r.b)return['good',`Балансирано за ${r.l}`];if(sum>r.b)return['bad',sum-r.b<=3?'Леко в полза на селото':'Силно в полза на селото'];return['bad',r.a-sum<=3?'Леко в полза на злото':'Силно в полза на злото']}
+function deckRow(k,c){return `<div class="drow">${ic(R[k].t)}<span class="dn">${R[k].n}</span><span class="dv">${sgn(R[k].v)}</span><span class="cnt"><button data-act="dk:${k}:-1" aria-label="Една карта ${esc(R[k].n)} по-малко">−</button><b>${c}</b><button data-act="dk:${k}:1" aria-label="Една карта ${esc(R[k].n)} повече" ${c>=R[k].max?'disabled':''}>+</button></span></div>`}
+function deckHTML(){
+  const st=S.setup,d=st.deck||{};let h='';
+  for(const [t,label] of [['village','Селото'],['wolves','Върколаци'],['vamps','Вампири'],['drunk','Неясна принадлежност']]){
+    const ks=ORDER.filter(k=>R[k].t===t&&d[k]);if(!ks.length)continue;
+    h+=`<div class="dgroup"><h3 style="color:${TEAMS[t].c}">${label}</h3>${ks.map(k=>deckRow(k,d[k])).join('')}</div>`;
+  }
+  const tot=Object.values(d).reduce((a,b)=>a+b,0);
+  h+=`<div class="cardsum"><span>Карти за раздаване</span><span>${tot} / ${st.n}</span></div>`;
+  if(d.drunk){const c=extraCands(st);if(st.extra&&!c.includes(st.extra))c.unshift(st.extra);h+=`<div class="extra"><label for="extraSel">Отделена карта за Пияницата</label><select id="extraSel">${c.map(k=>`<option value="${k}" ${k===st.extra?'selected':''}>${R[k].n} (${sgn(R[k].v)})</option>`).join('')}</select><p class="hint">Не се раздава. Модераторът я показва на Пияницата във втората нощ.</p></div>`}
+  if(d.cat)h+=`<p class="hint">Улична котка: оставете още 1 карта Селянин настрана – първият стопанин на котката я получава.</p>`;
+  if(st.openMayor)h+=`<div class="extra"><b>Открити карти:</b> Кмет (${sgn(R.mayor.v)})${st.dog?` и Куче пазач (${sgn(R.dog.v)})`:''} – получава ги играчът, избран с открито гласуване. Не се раздават тайно.</div>`;
+  const add=ORDER.filter(k=>k!=='dog'&&!(k==='mayor'&&st.openMayor)&&(d[k]||0)<R[k].max&&!d[k]);
+  h+=`<div class="addrow"><select id="addRole" aria-label="Добави персонаж"><option value="">+ Добави персонаж…</option>${add.map(k=>`<option value="${k}">${R[k].n} (${sgn(R[k].v)})</option>`).join('')}</select></div>`;
+  return h;
+}
+function poolHTML(){
+  const st=S.setup,lab={ok:'може',must:'задължително',no:'без'};
+  const row=k=>{const s=st.pool[k],dis=k==='dog'&&!st.openMayor,dm=k==='mayor'&&st.openMayor;return `<button class="prow st-${dis?'no':s}" data-act="pool:${k}" ${dis||dm?'disabled':''}>${ic(R[k].t)}<span><span class="pn">${R[k].n}</span>${dis?'<small>Само с открит кмет</small>':dm?'<small>Открита карта – избира се с гласуване</small>':R[k].rule?`<small>${R[k].rule}</small>`:''}</span><span class="pv">${sgn(R[k].v)}</span><span class="pill">${dm?'открит':lab[dis?'no':s]}</span></button>`};
+  const g=(title,ks)=>`<div class="pgroup"><h3>${title}</h3>${ks.map(row).join('')}</div>`;
+  return g('На страната на селото',SPECIALS.filter(k=>R[k].t==='village'&&!R[k].promo))+g('Неясна принадлежност',['drunk'])+g('Промо карти',['cat','dog']);
+}
+function renderSetup(){
+  const st=S.setup;if(!st.deck&&!st.err)gen();
+  $('#n').textContent=st.n;$('#nRange').value=st.n;
+  document.querySelectorAll('#v-setup .seg button').forEach(b=>{const [k,v]=b.dataset.act.split(':');const on=st[k]===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('#openMayor').checked=st.openMayor;
+  const r=RANGE[st.exp];$('#expHint').textContent=`Цел за сбора на стойностите: ${r.a===r.b?sgn(r.a):sgn(r.a)+' до '+sgn(r.b)}.`;
+  const t=tally(st),[vc,vt]=verdict(t.sum,st.exp);
+  drawScale(t);
+  $('#tally').innerHTML=`<div><span>Селото</span><b style="color:var(--vil)">${sgn(t.pos)}</b></div><div class="sum"><span>Сбор</span><b>${sgn(t.sum)}</b><span class="verdict ${vc}">${vt}</span></div><div><span>Злото</span><b style="color:var(--wolf)">${sgn(t.neg)}</b></div>`;
+  $('#deck').innerHTML=deckHTML();
+  $('#warn').innerHTML=checks(st).map(w=>`<li>${esc(w)}</li>`).join('');
+  $('#pool').innerHTML=poolHTML();
+}
+function deckText(){const st=S.setup,d=st.deck||{};let s=`Върколаци – ${st.n} играчи (сбор ${sgn(tally(st).sum)})\n`;for(const k of ORDER)if(d[k])s+=`${d[k]}× ${R[k].n}\n`;if(st.extra)s+=`Отделена карта за Пияницата: ${R[st.extra].n}\n`;if(st.openMayor)s+=`Открито: Кмет${st.dog?' + Куче пазач':''}\n`;return s}
+
+/* ---------- game helpers ---------- */
+const G=()=>S.game;
+const P=id=>G().players.find(p=>p.id===id);
+const people=()=>G().players.filter(p=>!p.isDog);
+const holders=r=>G().players.filter(p=>p.role===r);
+const inGame=r=>(G().deck[r]||0)>0||G().extra===r;
+const isEvil=p=>!!p&&(p.role==='werewolf'||p.role==='vampire');
+const teamOf=p=>{const t=R[p.role]?.t;return t==='drunk'?'village':t};
+const targets=(ex=[])=>G().players.filter(p=>p.alive&&!ex.includes(p.id));
+const story=()=>STORIES.find(s=>s.id===S.story)||STORIES[0];
+const pid=x=>x==='dog'?'dog':+x;
+function line(kind,i,name){const st=story(),arr=st[kind]&&st[kind].length?st[kind]:GEN[kind];return esc(arr[((i%arr.length)+arr.length)%arr.length]).replace('{name}',`<b>${esc(name)}</b>`)}
+function phaseLabel(){const g=G();return (g.phase==='night'?'Нощ ':g.phase==='dusk'?'Вечер ':'Ден ')+g.round}
+function wakes(r){const g=G();if(!inGame(r))return false;const h=holders(r);if(h.length)return h.some(p=>p.alive);if((g.deck[r]||0)===0)return g.round===1;return true}
+function snap(){S.hist.push(JSON.stringify(S.game));if(S.hist.length>20)S.hist.shift()}
+function newGame(){
+  const st=S.setup,n=st.n,names=[];
+  for(let i=0;i<n;i++)names.push((S.names[i]||'').trim()||`Играч ${i+1}`);
+  const players=names.map((nm,i)=>({id:i,name:nm,role:null,alive:true,lover:false,blessed:false,cause:null}));
+  if(st.openMayor&&st.dog)players.push({id:'dog',name:'Куче пазач',isDog:true,role:'dog',alive:true,lover:false,blessed:false,cause:null});
+  S.game={round:1,phase:'night',players,deck:{...st.deck},extra:st.extra,openMayor:st.openMayor,mayorId:null,used:{heal:false,poison:false,bless:false,inv:false,sword:false,slayerLost:false},healerLast:null,catOwner:null,catGone:!st.deck.cat,drunkId:null,drunkDone:false,pendingBites:[],nightC:{},morning:null,dusk:null,prompts:[],dayDeaths:[],acquitted:[],nominee:null,lynched:null,winSeen:null,log:[`Начало: ${n} играчи, сбор ${sgn(tally(st).sum)}.`]};
+  S.hist=[];
+}
+function applyDeaths(list,src){
+  const g=G(),out=[],q=[...list];
+  while(q.length){
+    const d=q.shift(),p=P(d.id);if(!p||!p.alive)continue;
+    p.alive=false;p.cause=d.cause;out.push(d);
+    g.log.push(`${phaseLabel()}: ${p.name} – ${CAUSE[d.cause]}${p.role&&!p.isDog?` (${R[p.role].n})`:''}.`);
+    if(p.isDog)continue;
+    if(p.lover){const o=g.players.find(x=>x.lover&&x.id!==p.id&&x.alive);if(o)q.push({id:o.id,cause:'love'})}
+    if(g.catOwner===p.id&&!g.catGone){g.catGone=true;g.log.push('Уличната котка напусна играта.')}
+    if(p.role==='hunter')g.prompts.push({type:'hunter',id:p.id,src});
+    if(g.openMayor&&g.mayorId===p.id)g.prompts.push({type:'mayor',id:p.id,src});
+  }
+  return out;
+}
+function winner(){
+  const al=people().filter(p=>p.alive);if(!al.length)return'draw';
+  if(al.some(p=>!p.role))return null;
+  const lv=al.filter(p=>p.lover),mixed=lv.length===2&&teamOf(lv[0])!==teamOf(lv[1]);
+  const ts=new Set(al.map(p=>mixed&&p.lover?'lovers':teamOf(p)));
+  return ts.size===1?[...ts][0]:null;
+}
+function autoFill(){
+  const g=G(),left={...g.deck};
+  people().forEach(p=>{const r=p.wasCat?'cat':p.wasDrunk?'drunk':p.role;if(r&&left[r])left[r]--});
+  const rest=Object.entries(left).filter(([,v])=>v>0),un=people().filter(p=>!p.role);
+  if(un.length&&rest.every(([k])=>k==='villager'||k==='drunk')&&un.length===rest.reduce((a,[,v])=>a+v,0))un.forEach(p=>p.role='villager');
+}
+function activeIds(){
+  const g=G(),c=g.nightC,A=new Set(),add=r=>holders(r).filter(p=>p.alive).forEach(p=>A.add(p.id));
+  if(g.round===1&&c.cupid&&c.cupid.length)add('cupid');
+  if(c.inv&&c.inv.length)add('investigator');
+  if(c.heal!=null||c.poison!=null)add('witch');
+  if(c.slayer!=null)add('slayer');
+  if(c.bless!=null)add('priest');
+  if(c.smithTo!=null){add('smith');if(c.sword!=null)A.add(c.smithTo)}
+  if(c.catTo!=null){const o=g.round===1?holders('cat')[0]:P(g.catOwner);if(o)A.add(o.id)}
+  ['werewolf','vampire','seer','oracle','healer'].forEach(add);
+  return A;
+}
+function ringNeighbours(id){const ring=people().filter(p=>p.alive||p.id===id),i=ring.findIndex(p=>p.id===id),n=ring.length;if(i<0||n<3)return ring.filter(p=>p.id!==id);return[ring[(i-1+n)%n],ring[(i+1)%n]]}
+function consecutive(ids){const ring=people().filter(p=>p.alive),n=ring.length,idx=ids.map(id=>ring.findIndex(p=>p.id===id));if(idx.some(i=>i<0)||n<3)return false;const set=new Set(idx);return idx.some(s=>set.has(s)&&set.has((s+1)%n)&&set.has((s+2)%n))}
+
+/* ---------- game: night ---------- */
+const nm=p=>p?esc(p.name):'—';
+function chipsHTML(list,act,sel,dis=()=>false){return `<div class="chips">${list.map(p=>`<button class="chip ${p.isDog?'dog':''} ${sel.includes(p.id)?'on':''}" data-act="${act}:${p.id}" ${!sel.includes(p.id)&&dis(p)?'disabled':''}>${nm(p)}</button>`).join('')}</div>`}
+function pickHTML(key,list,dis){const v=G().nightC[key];return chipsHTML(list,'pick:'+key,v==null?[]:[v],dis)}
+function multiHTML(key,max,list){const v=G().nightC[key]||[];return chipsHTML(list,`multi:${key}:${max}`,v,()=>v.length>=max)}
+function res(up,txt){if(up==null)return `<p class="res na">${txt}</p>`;return `<p class="res ${up?'up':'down'}"><svg style="${up?'':'transform:scale(1,-1)'}"><use href="#i-thumb"/></svg>${txt}</p>`}
+function whoHTML(r){
+  const g=G(),h=holders(r),cnt=g.deck[r]||0;
+  if(cnt===0)return `<p class="note">Тази карта е отделена за Пияницата – престорете се, че събуждате персонажа.</p>`;
+  const names=h.map(p=>`${nm(p)}${p.alive?'':' (мъртъв)'}`).join(', ');
+  if(g.round>1&&h.length)return `<p class="meta">Будят се: <b>${names}</b></p>`;
+  const cand=people().filter(p=>p.alive&&(p.role===r||!p.role));
+  return `<p class="meta">${h.length?`Това е: <b>${names}</b>`:`Отбележете кой се събуди${cnt>1?` (${cnt})`:''}:`}</p>${chipsHTML(cand,'who:'+r,h.map(p=>p.id),()=>h.length>=cnt)}`;
+}
+const selfIds=r=>holders(r).map(p=>p.id);
+function nightSteps(){
+  const g=G(),c=g.nightC,r1=g.round===1,out=[];
+  const add=(role,body,when)=>out.push({role,body,when});
+  if(inGame('cat')&&!g.catGone){
+    let b='';
+    if(r1){const h=holders('cat')[0];b+=whoHTML('cat')+`<p class="meta">Котката отива при:</p>`+pickHTML('catTo',targets(h?[h.id]:[]).filter(p=>!p.isDog))+`<p class="note">Сложете картата на котката открита в средата и дайте на първия стопанин карта Селянин.</p>`}
+    else b+=`<p class="meta">Котката е при: <b>${nm(P(g.catOwner))}</b>. Нов стопанин:</p>`+pickHTML('catTo',targets([g.catOwner]).filter(p=>!p.isDog));
+    if(c.catTo!=null&&isEvil(P(c.catTo)))b+=res(true,'Котката попадна при '+R[P(c.catTo).role].n.toLowerCase()+' – двамата изчезват на сутринта.');
+    add('cat',b,'всяка нощ, първа');
+  }
+  if(g.round===2&&inGame('drunk')){
+    const cand=people().filter(p=>p.alive&&!p.wasCat&&(p.id===g.drunkId||!p.role||p.role==='villager'||p.role==='drunk'));
+    add('drunk',`<p class="meta">Покажете му отделената карта: <span class="rl" style="color:${TEAMS[R[g.extra]?.t||'village'].c}">${R[g.extra]?.n||'—'}</span>. Кой е Пияницата?</p>`+chipsHTML(cand,'drunk',g.drunkId==null?[]:[g.drunkId])+`<p class="note">От тази нощ играчът играе новия персонаж и се събужда с него.</p>`,'само втората нощ');
+  }
+  if(r1&&inGame('cupid'))add('cupid',whoHTML('cupid')+`<p class="meta">Влюбените (двама):</p>`+multiHTML('cupid',2,people().filter(p=>p.alive)),'само първата нощ');
+  if(wakes('priest'))add('priest',whoHTML('priest')+(g.used.bless?`<p class="note">Благословията вече е използвана.</p>`:`<p class="meta">Благословия (по желание, веднъж в играта):</p>`+pickHTML('bless',targets(selfIds('priest')))));
+  if(wakes('werewolf'))add('werewolf',whoHTML('werewolf')+`<p class="meta">Жертва:</p>`+pickHTML('wolves',targets().filter(p=>p.role!=='werewolf'))+`<p class="note">Ако не се разберат, тази нощ няма жертва – не избирайте никого.</p>`);
+  if(wakes('vampire'))add('vampire',whoHTML('vampire')+`<p class="meta">Ухапан:</p>`+pickHTML('vamps',targets().filter(p=>p.role!=='vampire'))+`<p class="note">Ухапаният умира чак в края на следващия ден и не знае за това.</p>`);
+  for(const r of ['seer','oracle'])if(wakes(r)){
+    let b=whoHTML(r)+`<p class="meta">Проверка:</p>`+pickHTML(r,targets(selfIds(r)));
+    if(c[r]!=null){const t=P(c[r]);b+=(!t.role&&!t.isDog)?res(null,'Ролята на този играч още не е отбелязана.'):res(isEvil(t),isEvil(t)?'Палец нагоре – върколак или вампир':'Палец надолу – не е върколак или вампир')}
+    add(r,b);
+  }
+  if(wakes('witch')){
+    const vic=[c.wolves,c.vamps].filter(x=>x!=null).map(P);
+    let b=whoHTML('witch')+`<p class="meta">${vic.length?`Покажете жертвата: <b>${vic.map(nm).join(' и ')}</b>`:'Тази нощ няма жертва.'}</p>`;
+    b+=g.used.heal?`<p class="note">Лечебната отвара е използвана.</p>`:(vic.length?`<p class="meta">Лечебна отвара:</p>`+pickHTML('heal',vic):'');
+    b+=g.used.poison?`<p class="note">Отровата е използвана.</p>`:`<p class="meta">Отрова:</p>`+pickHTML('poison',targets(selfIds('witch')));
+    add('witch',b);
+  }
+  if(wakes('healer'))add('healer',whoHTML('healer')+`<p class="meta">Пази тази нощ:</p>`+pickHTML('healer',targets(selfIds('healer')),p=>p.id===g.healerLast)+(g.healerLast!=null?`<p class="note">Не може отново ${nm(P(g.healerLast))} – пазен(а) миналата нощ.</p>`:''));
+  if(wakes('investigator')){
+    let b=whoHTML('investigator');
+    if(g.used.inv)b+=`<p class="note">Разследването вече е използвано.</p>`;
+    else{b+=`<p class="meta">Трима съседи (по желание, веднъж в играта):</p>`+multiHTML('inv',3,people().filter(p=>p.alive&&!selfIds('investigator').includes(p.id)));
+      const v=c.inv||[];if(v.length===3)b+=consecutive(v)?res(v.some(id=>isEvil(P(id))),v.some(id=>isEvil(P(id)))?'Палец нагоре – поне един е върколак или вампир':'Палец надолу – няма върколак или вампир'):res(null,'Тези трима не седят един до друг.')}
+    add('investigator',b);
+  }
+  if(wakes('slayer')&&!g.used.slayerLost)add('slayer',whoHTML('slayer')+`<p class="meta">Лов (по желание):</p>`+pickHTML('slayer',targets(selfIds('slayer')))+`<p class="note">Ако целта умре и не е върколак или вампир, Убиецът губи умението си.</p>`);
+  if(wakes('smith')&&!g.used.sword){
+    let b=whoHTML('smith')+`<p class="meta">Меч за (по желание, веднъж в играта):</p>`+pickHTML('smithTo',targets(selfIds('smith')).filter(p=>!p.isDog));
+    if(c.smithTo!=null)b+=`<p class="say">${SAY.sword}</p><p class="meta">Цел на меча:</p>`+pickHTML('sword',targets([c.smithTo]));
+    add('smith',b);
+  }
+  for(const r of ['hunter','redhood','cook','mayor'])if(r1&&inGame(r)&&!(r==='mayor'&&g.openMayor))add(r,whoHTML(r),'само първата нощ');
+  if(wakes('insomniac')){
+    let b=whoHTML('insomniac');const me=holders('insomniac').find(p=>p.alive);
+    if(me){const nb=ringNeighbours(me.id),A=activeIds(),any=nb.some(p=>A.has(p.id));b+=`<p class="meta">Съседи: <b>${nb.map(nm).join(' и ')}</b></p>`+res(any,any?'Палец нагоре – поне един е бил активен':'Палец надолу – и двамата спаха')+`<p class="note">Попълнете първо останалите стъпки – резултатът се обновява.</p>`}
+    add('insomniac',b);
+  }
+  return out;
+}
+function nightView(){
+  const g=G(),st=story();
+  let h=winHTML();
+  h+=`<div class="read"><p class="lbl">Прочетете на глас</p>${g.round===1?`<p>${esc(st.intro)}</p>`:''}<p>${line('night',g.round,'')}</p><p>${SAY.sleep}</p></div>`;
+  if(g.openMayor&&g.mayorId==null)h+=`<div class="alert"><h3>Изберете кмета</h3><p>Преди първата нощ играчите избират кмета с открито гласуване${G().players.some(p=>p.isDog)?'. Той получава и кучето пазач':''}.</p>${chipsHTML(people().filter(p=>p.alive),'om',[])}</div>`;
+  const steps=nightSteps();
+  h+=steps.map((s,i)=>`<article class="step"><header><span class="num">${i+1}</span>${ic(R[s.role].t)}<h3>${s.role==='werewolf'?'Върколаци':s.role==='vampire'?'Вампири':R[s.role].n}</h3>${s.when?`<span class="when">${s.when}</span>`:''}</header><p class="say">${SAY[s.role==='cat'&&g.round>1?'catN':s.role==='cat'?'cat1':s.role]}</p>${s.body}</article>`).join('');
+  if(!steps.length)h+=`<p class="hint">Няма персонажи, които да се събуждат тази нощ.</p>`;
+  h+=`<button class="primary big" data-act="morning">Утро – виж какво се случи</button>`;
+  return h;
+}
+function toMorning(){
+  const g=G();snap();const c=g.nightC,r=g.round;
+  if(r===1)autoFill();
+  const parts=[];
+  if(c.bless!=null){const b=P(c.bless);b.blessed=true;g.used.bless=true;parts.push(`Свещеникът благослови ${b.name}`)}
+  if(c.cupid&&c.cupid.length===2){c.cupid.forEach(id=>P(id).lover=true);parts.push(`влюбени: ${c.cupid.map(id=>P(id).name).join(' и ')}`)}
+  if(c.catTo!=null){if(r===1){const h=holders('cat')[0];if(h){h.role='villager';h.wasCat=true}}g.catOwner=c.catTo;parts.push(`котката е при ${P(c.catTo).name}`)}
+  if(r===2&&inGame('drunk'))g.drunkDone=true;
+  if(c.wolves!=null)parts.push(`върколаците избраха ${P(c.wolves).name}`);
+  if(c.vamps!=null)parts.push(`вампирите ухапаха ${P(c.vamps).name}`);
+  if(c.healer!=null)parts.push(`Лечителят пази ${P(c.healer).name}`);
+  if(c.heal!=null)parts.push(`Вещицата спаси ${P(c.heal).name}`);
+  if(c.poison!=null)parts.push(`Вещицата отрови ${P(c.poison).name}`);
+  if(c.seer!=null)parts.push(`Гадателката провери ${P(c.seer).name}`);
+  if(c.oracle!=null)parts.push(`Оракулът провери ${P(c.oracle).name}`);
+  if(c.inv&&c.inv.length===3)parts.push(`Следователката разследва ${c.inv.map(id=>P(id).name).join(', ')}`);
+  if(c.slayer!=null)parts.push(`Убиецът на вампири ловува ${P(c.slayer).name}`);
+  if(c.smithTo!=null)parts.push(`мечът е у ${P(c.smithTo).name}${c.sword!=null?` и посече ${P(c.sword).name}`:''}`);
+  g.log.push(`Нощ ${r}: ${parts.length?parts.join('; '):'тиха нощ'}.`);
+  const D=[],add=(id,cause)=>{if(id==null)return;const p=P(id);if(!p||!p.alive||D.some(x=>x.id===id))return;D.push({id,cause})},bl=id=>P(id).blessed;
+  if(c.poison!=null){g.used.poison=true;if(!bl(c.poison))add(c.poison,'poison')}
+  if(c.smithTo!=null){g.used.sword=true;if(c.sword!=null&&!bl(c.sword))add(c.sword,'sword')}
+  if(c.slayer!=null&&!bl(c.slayer)){add(c.slayer,'slayer');if(!isEvil(P(c.slayer)))g.used.slayerLost=true}
+  if(c.catTo!=null&&isEvil(P(c.catTo))){add(c.catTo,'cat');g.catGone=true}
+  if(c.heal!=null)g.used.heal=true;
+  if(c.inv&&c.inv.length)g.used.inv=true;
+  const hunter=holders('hunter')[0],hunterOk=!!hunter&&hunter.alive&&!D.some(x=>x.id===hunter.id);
+  const safe=id=>{const p=P(id);return c.healer===id||c.heal===id||p.role==='cook'||p.blessed||(p.role==='redhood'&&hunterOk)};
+  if(c.wolves!=null&&!safe(c.wolves))add(c.wolves,'wolves');
+  if(c.vamps!=null&&!safe(c.vamps))g.pendingBites.push(c.vamps);
+  g.healerLast=c.healer??null;
+  g.prompts=[];
+  const deaths=applyDeaths(D,'morning');
+  g.morning={deaths,wolvesIn:inGame('werewolf'),tried:c.wolves!=null};
+  g.phase='day';g.nightC={};g.acquitted=[];g.nominee=null;g.lynched=null;g.dayDeaths=[];
+}
+
+/* ---------- game: day & dusk ---------- */
+function deathsHTML(list,bite){
+  return list.map((d,i)=>{const p=P(d.id),role=p.isDog?'':`<span class="rl" style="color:${TEAMS[R[p.role]?.t||'village'].c}">${p.role?R[p.role].n:'роля неотбелязана'}</span>`;
+    const fl=d.cause==='wolves'?line('death',G().round+i,p.name):d.cause==='bite'?line('bite',G().round+i,p.name):d.cause==='lynch'?line('lynch',G().round,p.name):'';
+    return `<div class="death"><span class="nm">${nm(p)}</span> <span class="cs">– ${CAUSE[d.cause]}</span> · ${role}${fl?`<p class="flav">${fl}</p>`:''}</div>`}).join('');
+}
+function promptsHTML(){
+  const g=G();return g.prompts.map((pr,i)=>{const p=P(pr.id);
+    if(pr.type==='hunter')return `<div class="alert"><h3>Ловецът стреля</h3><p>${nm(p)} веднага посочва някого – без обсъждане.</p>${chipsHTML(targets([p.id]),'shoot:'+i,[])}<button class="mini" data-act="skip:${i}">Не стреля</button></div>`;
+    return `<div class="alert"><h3>Картата на кмета</h3><p>${nm(p)} предава картата на кмета${g.players.some(x=>x.isDog&&x.alive)?' и кучето пазач':''} на жив играч по свой избор – без обсъждане.</p>${chipsHTML(people().filter(x=>x.alive),'mpass:'+i,[])}<button class="mini" data-act="skip:${i}">Пропусни</button></div>`}).join('');
+}
+function winHTML(){
+  const g=G(),w=winner();if(!w||g.winSeen===w)return'';
+  const st=story(),txt=(st.end&&st.end[w])||GEN.end[w];
+  return `<div class="win"><h2>${WIN[w]}</h2><p>${esc(txt)}</p><div class="row"><button class="primary" data-act="newgame">Нова игра</button><button class="btn" data-act="winok">Продължи играта</button></div></div>`;
+}
+const T={total:180,left:180,run:false,h:null,end:0,ac:null};
+function timerHTML(){return `<div class="panel" style="margin-bottom:12px"><div class="ph2"><h3 style="margin:0">Обсъждане</h3></div><div class="timer"><output id="tm">03:00</output><div class="seg">${[2,3,5].map(m=>`<button data-act="tm:${m*60}" class="${T.total===m*60?'on':''}">${m} мин</button>`).join('')}</div><button class="primary" id="tmgo" data-act="tmgo">Старт</button><button class="mini" data-act="tmreset">Нулирай</button></div></div>`}
+function tmRender(){const el=$('#tm');if(el){const s=Math.max(0,Math.ceil(T.left));el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');el.classList.toggle('late',s<=10)}const b=$('#tmgo');if(b)b.textContent=T.run?'Пауза':'Старт'}
+function tmTick(){T.left=(T.end-Date.now())/1000;if(T.left<=0){T.left=0;T.run=false;clearInterval(T.h);try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}try{if(T.ac){const o=T.ac.createOscillator(),gn=T.ac.createGain();o.frequency.value=660;gn.gain.value=.15;o.connect(gn).connect(T.ac.destination);o.start();o.stop(T.ac.currentTime+.6)}}catch(e){}}tmRender()}
+function dayView(){
+  const g=G(),m=g.morning||{deaths:[]};
+  let h=winHTML();
+  const wolfDied=m.deaths.some(d=>d.cause==='wolves');
+  h+=`<div class="read"><p class="lbl">Прочетете на глас</p><p>${line('dawn',g.round,'')}</p><p>${SAY.dawn}</p>${m.deaths.length?deathsHTML(m.deaths):''}${m.wolvesIn&&!wolfDied?`<p>${line('quiet',g.round,'')}</p>`:''}${!m.deaths.length&&!m.wolvesIn?'<p>Тази нощ никой не загина.</p>':''}</div>`;
+  const bitten=g.pendingBites.filter(id=>P(id).alive);
+  if(bitten.length)h+=`<div class="secret">Само за модератора: ухапан(и) – <b>${bitten.map(id=>nm(P(id))).join(', ')}</b>. Умира(т) в края на деня. Не обявявайте!</div>`;
+  if(people().some(p=>!p.role))h+=`<p class="hint">Някои играчи нямат отбелязана роля – попълнете ги в списъка, за да работи проверката за победа.</p>`;
+  h+=promptsHTML();
+  h+=timerHTML();
+  h+=`<div class="panel" style="margin-bottom:12px"><h3>Бесилото</h3>`;
+  const mayor=g.openMayor?P(g.mayorId):holders('mayor').find(p=>p.alive);
+  if(mayor&&mayor.alive)h+=`<p class="note">При равен вот гласът на ${nm(mayor)} (кмет) се брои двойно${g.openMayor?'':' – не издавайте кой е кметът'}.</p>`;
+  if(g.lynched!=null){h+=deathsHTML(g.dayDeaths)}
+  else{
+    h+=`<p class="meta">Кой е номиниран и потвърден?</p>`+chipsHTML(targets().filter(p=>!g.acquitted.includes(p.id)),'nom',g.nominee==null?[]:[g.nominee]);
+    if(g.nominee!=null){const n=P(g.nominee),dogGuard=g.openMayor&&g.nominee===g.mayorId&&g.players.some(p=>p.isDog&&p.alive);
+      h+=`<p class="say">„Броя до три. Палец нагоре – за бесилото, палец надолу – против. Едно, две – гласувайте!“</p>`+(dogGuard?`<p class="note">Кучето пазач е живо – кметът не може да бъде линчуван.</p>`:'')+`<div class="row"><button class="primary" data-act="lynch" ${dogGuard?'disabled':''}>Мнозинство – ${nm(n)} отива на бесилото</button><button class="btn" data-act="acquit">Няма мнозинство</button></div>`}
+    if(g.acquitted.length)h+=`<p class="note">Не може да бъде номиниран(а) отново днес: ${g.acquitted.map(id=>nm(P(id))).join(', ')}.</p>`;
+    if(g.dayDeaths.length)h+=deathsHTML(g.dayDeaths);
+  }
+  h+=`</div><button class="primary big" data-act="dusk">Край на деня</button>`;
+  return h;
+}
+function duskView(){
+  const g=G(),d=g.dusk||{deaths:[]};
+  let h=winHTML();
+  h+=`<div class="read"><p class="lbl">Прочетете на глас</p>`;
+  if(d.deaths.length)h+=deathsHTML(d.deaths);
+  else if(d.vampsIn)h+=`<p>${line('nobite',g.round,'')}</p>`;
+  else h+=`<p>Слънцето залязва над селото.</p>`;
+  h+=`</div>`+promptsHTML()+`<button class="primary big" data-act="night">Настъпва нощ ${g.round+1}</button>`;
+  return h;
+}
+function sideHTML(){
+  const g=G(),opts=r=>{const ks=ORDER.filter(k=>k!=='dog'&&((g.deck[k]||0)>0||g.extra===k||k==='villager'||k===r));return `<option value="">— роля —</option>`+ks.map(k=>`<option value="${k}" ${k===r?'selected':''}>${R[k].n}</option>`).join('')};
+  let h=`<div class="panel"><div class="ph2"><h2>Играчи</h2><button class="mini" data-act="hide">${S.hide?'Покажи ролите':'Скрий ролите'}</button></div><p class="note" style="margin-top:0">По реда, в който седят.</p><ol class="plist ${S.hide?'blur':''}">`;
+  g.players.forEach((p,i)=>{
+    const tags=[p.lover?'<span class="tag" title="Влюбени">♥</span>':'',p.blessed?'<span class="tag" title="Благословен">✝</span>':'',g.catOwner===p.id&&!g.catGone?'<span class="tag">котка</span>':'',g.openMayor&&g.mayorId===p.id?'<span class="tag">кмет</span>':'',g.drunkId===p.id?'<span class="tag">бивш пияница</span>':''].join('');
+    h+=`<li class="${p.alive?'':'dead'}"><span class="seat">${p.isDog?'':i+1}</span><span class="pname">${nm(p)}</span><button class="mini" data-act="life:${p.id}">${p.alive?'жив':'мъртъв'}</button><span class="pr">${p.isDog?'<span class="note" style="margin:0">открита карта</span>':`<select class="rsel" data-role="${p.id}" aria-label="Роля на ${esc(p.name)}">${opts(p.role)}</select>`}${tags}</span></li>`;
+  });
+  h+=`</ol><details class="log"><summary>Бележник (${g.log.length})</summary><ol reversed>${g.log.slice().reverse().map(l=>`<li>${esc(l)}</li>`).join('')}</ol></details></div>`;
+  return h;
+}
+function pregameHTML(){
+  const st=S.setup,d=st.deck||{},w=checks(st),blocking=!st.deck||Object.values(d).reduce((a,b)=>a+b,0)!==st.n||!(d.werewolf||d.vampire);
+  let h=`<h1>Водене на играта</h1><p class="lead">Въведете имената по реда, в който играчите седят. Ролите може да отбележите още сега или по време на първата нощ, когато персонажите се събуждат.</p><div class="pregame"><div class="panel"><div class="deckline">${ORDER.filter(k=>d[k]).map(k=>`<span style="color:${TEAMS[R[k].t].c}">${d[k]}× ${R[k].n}</span>`).join('')}</div><span class="lbl">Имена (${st.n})</span><div class="names">`;
+  for(let i=0;i<st.n;i++)h+=`<label><span>${i+1}</span><input type="text" id="nm-${i}" data-name="${i}" value="${esc(S.names[i]||'')}" placeholder="Играч ${i+1}" autocomplete="off"></label>`;
+  h+=`</div>${w.length?`<ul class="warn">${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<button class="primary big" data-act="start" ${blocking?'disabled':''} style="margin-top:12px">Започни първата нощ</button>${blocking?`<p class="hint">Първо подредете състав с толкова карти, колкото са играчите – в „Подготовка“.</p>`:''}</div>`;
+  h+=`<div class="panel"><h2>Сценарий</h2><label class="lbl" for="storySel">История за разказвача</label><select id="storySel" style="width:100%">${STORIES.map(s=>`<option value="${s.id}" ${s.id===S.story?'selected':''}>${esc(s.t)}</option>`).join('')}</select><p class="hint">${esc(story().tag)}</p><p>${esc(story().intro)}</p><a class="btn" href="#stories" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Всички сценарии</a></div></div>`;
+  return h;
+}
+function renderGame(){
+  const el=$('#game');
+  if(!S.game){el.innerHTML=pregameHTML();return}
+  const g=G(),al=people().filter(p=>p.alive),cnt=t=>al.filter(p=>p.role&&teamOf(p)===t).length,unk=al.filter(p=>!p.role).length;
+  const sky=g.phase==='night'?'<svg class="sky" viewBox="0 0 24 24" style="fill:#f2e8c4"><use href="#i-moon"/></svg>':`<svg class="sky" viewBox="0 0 24 24" style="fill:${g.phase==='dusk'?'#e8653f':'#f2e8c4'}"><use href="#i-sun"/></svg>`;
+  let h=`<div class="gband ${g.phase}"><div class="ph">${sky}<div><h1>${phaseLabel()}</h1><p class="sub">${esc(story().t)}</p></div></div><div class="alive"><span>Живи: ${al.length}</span><span style="color:var(--vil)">Селото ${cnt('village')}</span>${inGame('werewolf')?`<span style="color:var(--wolf)">Върколаци ${cnt('wolves')}</span>`:''}${inGame('vampire')?`<span style="color:var(--vamp)">Вампири ${cnt('vamps')}</span>`:''}${unk?`<span>Неотбелязани ${unk}</span>`:''}</div><div class="row"><button class="mini" data-act="undo" ${S.hist.length?'':'disabled'}>Върни назад</button><button class="mini" data-act="newgame">Нова игра</button></div></div>`;
+  h+=`<div class="glay"><div class="gmain">${g.phase==='night'?nightView():g.phase==='day'?dayView():duskView()}</div><aside class="gside">${sideHTML()}</aside></div>`;
+  el.innerHTML=h;tmRender();
+}
+
+/* ---------- stories & roles views ---------- */
+function renderStories(){
+  const s=story();
+  let h=`<h1>Сценарии за разказвача</h1><p class="lead">Изберете история. По време на играта разказвачът получава нейното въведение, реплики за нощта и утрото, описания на жертвите и финал за всеки отбор. „Нагласи подготовката“ слага препоръчания режим и задължителните персонажи.</p><div class="stories">`;
+  h+=STORIES.map(x=>`<article class="sc ${x.id===S.story?'on':''}"><h3>${esc(x.t)}</h3><span class="mode">${MODE_NAME[x.mode]}${x.must.length?' · с '+x.must.map(k=>R[k].n).join(', '):''}</span><p>${esc(x.tag)}</p><div class="row"><button class="${x.id===S.story?'primary':'btn'}" data-act="story:${x.id}">${x.id===S.story?'Избран':'Избери'}</button><button class="mini" data-act="apply:${x.id}">Нагласи подготовката</button></div></article>`).join('');
+  const L=(k,arr)=>`<h3>${k}</h3><ul>${(arr&&arr.length?arr:[]).map(t=>`<li>${esc(t).replace('{name}','<b>Име</b>')}</li>`).join('')}</ul>`;
+  const ends=['village','wolves','vamps','lovers','draw'].filter(k=>s.end[k]);
+  h+=`</div><div class="sfull"><article class="panel"><h2>${esc(s.t)}</h2><div class="read"><p class="lbl">Въведение – прочетете на глас преди първата нощ</p><p>${esc(s.intro)}</p></div>${L('Падане на нощта',s.night)}${L('Утро',s.dawn)}${L('Жертви на нощта',s.death)}${s.bite?L('Ухапани (вечерта)',s.bite):''}${s.quiet?L('Тиха нощ',s.quiet):''}${L('Бесилото',s.lynch)}</article><article class="panel"><h2>Финали</h2>${ends.map(k=>`<h3>${WIN[k]}</h3><p>${esc(s.end[k])}</p>`).join('')}<p class="hint">Липсващите финали се заменят с общ текст.</p></article></div>`;
+  $('#stories').innerHTML=h;
+}
+function renderRoles(){
+  const nightNo={};NIGHT.forEach(([k],i)=>nightNo[k]=k==='cat'?'първа':String(i-1));
+  let h=`<h1>Персонажи от Голямата кутия</h1><p class="lead">Стойностите са от картите със стойности: положителните помагат на селото, отрицателните – на върколаците и вампирите. Сборът на раздадените карти трябва да е близо до 0.</p><div class="rwrap"><div class="rgrid">`;
+  h+=ORDER.map(k=>{const r=R[k],nn=NIGHT.find(([x])=>x===k);return `<article class="rc"><header><svg style="color:${TEAMS[r.t].c}"><use href="#i-${TEAMS[r.t].i}"/></svg><h3>${r.n}</h3><span class="val" style="color:${r.v>0?'var(--vil)':'var(--wolf)'}">${sgn(r.v)}</span></header><div class="facts"><span>${TEAMS[r.t].n}</span><span>${r.max} в кутията</span>${nn?`<span>нощ: ${nightNo[k]}${nn[1]&&k!=='cat'?' – '+nn[1]:''}</span>`:''}${r.promo?'<span>промо</span>':''}</div><p>${esc(r.a)}</p>${r.rule?`<p class="rule">${esc(r.rule)}</p>`:''}</article>`}).join('');
+  h+=`</div><aside><div class="panel"><h2>Ред на събуждане</h2><ol class="order">${NIGHT.map(([k,w],i)=>`<li><span>${k==='cat'?'·':i-1}</span><div>${k==='werewolf'?'Върколаци':k==='vampire'?'Вампири':R[k].n}${w?` <small>– ${w}</small>`:''}</div></li>`).join('')}</ol><p class="hint">Мъртвите не се събуждат. Убиецът без умение и Ковачът след меча също се пропускат.</p></div><div class="panel" style="margin-top:18px"><h2>Съвети за модератора</h2><ul class="tips"><li>Говорете към цялата маса, не към конкретен играч.</li><li>Не казвайте „той“ или „тя“ за играчите – издава кой се е събудил.</li><li>Когато докосвате влюбените или получателя на меча, обиколете всички.</li><li>Казвайте „заспивайте“ дори когато върколаците не са избрали жертва.</li><li>За ухапаните от вампир не казвайте нищо до края на деня.</li><li>Оставете разгорещените спорове, но подканвайте тихите групи да номинират.</li></ul></div></aside></div>`;
+  $('#roles').innerHTML=h;
+}
+
+/* ---------- routing & rendering ---------- */
+const TABS=['setup','game','stories','roles'];
+const curTab=()=>{const t=location.hash.slice(1);return TABS.includes(t)?t:'setup'};
+function render(){
+  const tab=curTab();
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));
+  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(tab==='setup')renderSetup();else if(tab==='game')renderGame();else if(tab==='stories')renderStories();else renderRoles();
+}
+function commit(){save();render()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
+  const [a,x,y,z]=el.dataset.act.split(':');const st=S.setup,g=S.game;
+  if(a==='n'){st.n=clamp(st.n+ +x,5,50);gen();return commit()}
+  if(a==='mode'||a==='exp'||a==='dens'){st[a]=x;gen();return commit()}
+  if(a==='gen'){gen();toast('Нов състав');return commit()}
+  if(a==='pool'){st.pool[x]={ok:'must',must:'no',no:'ok'}[st.pool[x]];gen();return commit()}
+  if(a==='dk'){const d=st.deck||(st.deck={});d[x]=clamp((d[x]||0)+ +y,0,R[x].max);if(!d[x])delete d[x];if(x==='drunk')st.extra=d.drunk?(st.extra||pick(extraCands(st))):null;return commit()}
+  if(a==='go'){location.hash='#'+x;return}
+  if(a==='copy'){const txt=deckText();try{await navigator.clipboard.writeText(txt);toast('Списъкът е копиран')}catch(err){$('#copyBox').innerHTML=`<textarea class="copy" readonly aria-label="Списък за копиране">${esc(txt)}</textarea>`;$('#copyBox textarea').select()}return}
+  if(a==='story'){S.story=x;return commit()}
+  if(a==='apply'){const s=STORIES.find(q=>q.id===x);S.story=x;if(s.set.mode)st.mode=s.set.mode;if(s.set.exp)st.exp=s.set.exp;if(s.set.dens)st.dens=s.set.dens;for(const k of SPECIALS)if(st.pool[k]==='must')st.pool[k]='ok';s.must.forEach(k=>st.pool[k]='must');gen();save();toast('Подготовката е нагласена');location.hash='#setup';return render()}
+  if(a==='start'){newGame();window.scrollTo(0,0);return commit()}
+  if(a==='newgame'){if(el.dataset.armed){S.game=null;S.hist=[];window.scrollTo(0,0);return commit()}el.dataset.armed='1';const old=el.textContent;el.textContent='Сигурни ли сте? Натиснете пак';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent=old}},3000);return}
+  if(a==='hide'){S.hide=!S.hide;return commit()}
+  if(!g)return;
+  if(a==='who'){const p=P(pid(y)),cnt=g.deck[x]||0;if(p.role===x)p.role=null;else if(!p.role&&holders(x).length<cnt)p.role=x;return commit()}
+  if(a==='pick'){const id=pid(y);g.nightC[x]=g.nightC[x]===id?null:id;if(x==='smithTo')g.nightC.sword=null;return commit()}
+  if(a==='multi'){const id=pid(z),arr=g.nightC[x]||(g.nightC[x]=[]),i=arr.indexOf(id);if(i>=0)arr.splice(i,1);else if(arr.length<+y)arr.push(id);return commit()}
+  if(a==='drunk'){const id=pid(x),old=g.drunkId!=null?P(g.drunkId):null;if(old){old.role=old.prevRole||'villager';old.wasDrunk=false}if(!old||old.id!==id){const p=P(id);p.prevRole=p.role;p.role=g.extra;p.wasDrunk=true;g.drunkId=id;g.log.push(`Нощ 2: Пияницата (${p.name}) си спомни – ${R[g.extra].n}.`)}else g.drunkId=null;return commit()}
+  if(a==='om'){g.mayorId=pid(x);g.log.push(`Кмет (открито): ${P(g.mayorId).name}.`);return commit()}
+  if(a==='morning'){toMorning();window.scrollTo(0,0);return commit()}
+  if(a==='nom'){const id=pid(x);g.nominee=g.nominee===id?null:id;return commit()}
+  if(a==='lynch'){snap();const ds=applyDeaths([{id:g.nominee,cause:'lynch'}],'day');g.dayDeaths.push(...ds);g.lynched=g.nominee;g.nominee=null;return commit()}
+  if(a==='acquit'){g.acquitted.push(g.nominee);g.log.push(`${phaseLabel()}: ${P(g.nominee).name} – няма мнозинство.`);g.nominee=null;return commit()}
+  if(a==='shoot'||a==='mpass'||a==='skip'){const pr=g.prompts[+x];if(!pr)return;snap();g.prompts.splice(+x,1);
+    if(a==='shoot'){const ds=applyDeaths([{id:pid(y),cause:'hunter'}],pr.src);(pr.src==='morning'?g.morning.deaths:pr.src==='dusk'?g.dusk.deaths:g.dayDeaths).push(...ds)}
+    if(a==='mpass'){g.mayorId=pid(y);g.log.push(`Картата на кмета отиде при ${P(g.mayorId).name}.`)}
+    return commit()}
+  if(a==='dusk'){snap();g.phase='dusk';const bites=g.pendingBites.filter(id=>P(id).alive);g.pendingBites=[];const ds=applyDeaths(bites.map(id=>({id,cause:'bite'})),'dusk');g.dusk={deaths:ds,vampsIn:inGame('vampire')};window.scrollTo(0,0);return commit()}
+  if(a==='night'){snap();g.round++;g.phase='night';g.nightC={};g.morning=null;g.dusk=null;g.dayDeaths=[];g.prompts=[];g.lynched=null;g.nominee=null;window.scrollTo(0,0);return commit()}
+  if(a==='life'){const p=P(pid(x));p.alive=!p.alive;p.cause=p.alive?null:'manual';g.log.push(`${phaseLabel()}: ${p.name} – ${p.alive?'върнат(а) в играта':'отбелязан(а) като мъртъв(а)'} ръчно.`);return commit()}
+  if(a==='undo'){if(S.hist.length){S.game=JSON.parse(S.hist.pop());toast('Върнато една стъпка назад')}return commit()}
+  if(a==='winok'){g.winSeen=winner();return commit()}
+  if(a==='tm'){T.total=+x;T.left=+x;T.run=false;clearInterval(T.h);return render()}
+  if(a==='tmgo'){if(T.run){T.run=false;clearInterval(T.h);T.left=(T.end-Date.now())/1000}else{if(T.left<=0)T.left=T.total;try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)()}catch(err){}T.end=Date.now()+T.left*1000;T.run=true;clearInterval(T.h);T.h=setInterval(tmTick,250)}return tmRender()}
+  if(a==='tmreset'){T.run=false;clearInterval(T.h);T.left=T.total;return tmRender()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target,st=S.setup;
+  if(t.id==='openMayor'){st.openMayor=t.checked;gen();return commit()}
+  if(t.id==='extraSel'){st.extra=t.value;return commit()}
+  if(t.id==='addRole'&&t.value){const d=st.deck||(st.deck={});d[t.value]=(d[t.value]||0)+1;if(t.value==='drunk'&&!st.extra)st.extra=pick(extraCands(st));return commit()}
+  if(t.id==='storySel'){S.story=t.value;return commit()}
+  if(t.dataset.role!=null&&S.game){const p=P(pid(t.dataset.role));p.role=t.value||null;return commit()}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='nRange'){S.setup.n=+t.value;gen();save();renderSetup();return}
+  if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;save()}
+});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+
+function start(d){S=load(d);if(!S.setup.deck)gen();render()}
+try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>JSON.parse(JSON.stringify(S)))}catch(e){}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);else start(window.claude&&window.claude.hot?window.claude.hot.data:null);
+}
+</script>
+</body>
+</html>
