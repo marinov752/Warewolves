@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Помощник за Върколаци</title>
-<meta name="claude:search" content="Неофициален помощник за модератора на парти играта Върколаци: Голяма кутия. Избирате броя играчи и персонажите, а приложението подрежда балансиран състав по стойностите на картите, води нощите и дните стъпка по стъпка и предлага сценарии с реплики за разказвача. Тъмна нощна тема с везни под луната. Werewolf moderator app, role balancer, storyteller script.">
+<meta name="claude:search" content="Неофициален помощник за модератора на парти играта Върколаци: Голяма кутия. Избирате броя играчи и персонажите, а приложението подрежда балансиран състав по стойностите на картите, води нощите и дните стъпка по стъпка и предлага сценарии с реплики за разказвача. Картинките на картите се изрязват от книжката с правила на устройството. Тъмна нощна тема с везни под луната. Werewolf moderator app, role balancer, storyteller script.">
 <meta name="theme-color" content="#0c1412">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -91,7 +91,7 @@ svg.scale{display:block;width:100%;height:auto;max-height:300px}
 .verdict.bad{background:color-mix(in srgb,var(--wolf) 22%,transparent);color:#ffd8c9}
 .dgroup{margin-top:12px}
 .dgroup h3{font-size:16px;margin:0 0 4px;font-family:"PT Sans",sans-serif;font-weight:700}
-.drow{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.drow{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .dn{font-weight:700}
 .dv{color:var(--mute);font-size:14px;white-space:nowrap;text-align:right;min-width:3ch}
 .cnt{display:flex;align-items:center;gap:6px}
@@ -107,7 +107,7 @@ svg.scale{display:block;width:100%;height:auto;max-height:300px}
 .addrow select{flex:1 1 200px}
 .pgroup{margin-top:14px}
 .pgroup h3{font-size:16px;font-family:"PT Sans",sans-serif;font-weight:700;color:var(--mute);margin:0 0 6px}
-.prow{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;text-align:left;min-height:48px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;margin-bottom:6px}
+.prow{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;text-align:left;min-height:48px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;margin-bottom:6px}
 .prow .pv{color:var(--mute);font-size:14px;white-space:nowrap}
 .pill{font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
 .prow.st-must{border-color:var(--moon)}
@@ -173,7 +173,7 @@ svg.scale{display:block;width:100%;height:auto;max-height:300px}
 .plist .pr select{min-height:38px;font-size:15px;padding:4px 8px;flex:1 1 140px}
 .plist li.dead .pname{text-decoration:line-through;color:var(--mute)}
 .tag{font-size:13px;padding:2px 8px;border-radius:999px;background:var(--bg3);white-space:nowrap}
-.blur .rsel,.blur .tag,.blur .rl{filter:blur(7px)}
+.blur .rsel,.blur .tag,.blur .rl,.blur img.face{filter:blur(7px)}
 .ph2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .ph2 h2{margin:0}
 details.log{margin-top:14px}
@@ -217,9 +217,42 @@ details.log ol{margin:0;padding-left:1.2em;color:var(--mute);font-size:14px}
 .order small{color:var(--mute)}
 .tips{margin:0;padding-left:1.1em}
 .tips li{margin:6px 0}
-#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--moon);color:#15201b;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--moon);color:#15201b;padding:10px 18px;border-radius:999px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 textarea.copy{width:100%;min-height:160px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.5 "PT Sans",sans-serif;margin-top:10px}
+img.face{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;background:var(--bg3);box-shadow:0 0 0 2px var(--line);display:block}
+img.face[data-card],.cardimg{cursor:zoom-in}
+.prow img.face{width:32px;height:32px}
+.step header img.face{width:52px;height:52px;box-shadow:0 0 0 2px var(--moon)}
+.death{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:start}
+.death>svg,.death>img{grid-row:1/span 2;width:44px;height:44px;margin-top:2px}
+.plist .pr img.face{width:30px;height:30px}
+.rgrid.imgs{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.rc h3{min-width:0;overflow-wrap:anywhere}
+.rcb{display:flow-root}
+.rc .cardimg{float:left;width:96px;margin:8px 14px 4px 0;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.rc .cardimg.round{width:80px;height:80px;border-radius:50%;object-fit:cover}
+.rcb .filebtn{margin-top:10px}
+.imgp{margin-bottom:18px;display:grid;gap:4px 24px;grid-template-columns:minmax(0,1fr)}
+.imgp .fan{display:flex;justify-content:center;align-items:flex-end;min-height:120px;padding-top:6px}
+.imgp .fan img{width:72px;border-radius:7px;box-shadow:0 4px 14px rgba(0,0,0,.55);margin:0 -14px}
+.imgp .fan img:nth-child(1){transform:rotate(-12deg) translateY(8px)}
+.imgp .fan img:nth-child(2){transform:rotate(-4deg)}
+.imgp .fan img:nth-child(3){transform:rotate(4deg)}
+.imgp .fan img:nth-child(4){transform:rotate(12deg) translateY(8px)}
+@media(min-width:760px){.imgp{grid-template-columns:minmax(0,1fr) 300px;align-items:center}}
+.filebtn{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.filebtn:focus-within{outline:2px solid var(--moon);outline-offset:2px}
+.filebtn.dis{opacity:.5;pointer-events:none}
+a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+#lb{position:fixed;inset:0;z-index:60;background:rgba(4,9,7,.9);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));overflow:auto}
+#lb[hidden]{display:none}
+.lb-in{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center;justify-content:center;max-width:760px}
+#lbImg{max-height:74svh;max-width:min(86vw,420px);border-radius:16px;box-shadow:0 12px 44px #000}
+#lbImg.round{border-radius:50%;width:min(70vw,300px);aspect-ratio:1;object-fit:cover}
+.lb-t{flex:1 1 240px;max-width:360px}
+.lb-t p{font-size:17px}
 @media(prefers-reduced-motion:no-preference){svg.scale .beam{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}}
 @media(max-width:600px){h1{font-size:30px}.tally b{font-size:24px}.drow{gap:8px}.panel,.res-card{padding:14px}}
 </style>
@@ -299,6 +332,7 @@ textarea.copy{width:100%;min-height:160px;background:var(--bg);color:var(--ink);
   <section id="v-roles" class="view" aria-label="Персонажи"><div id="roles"></div></section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lbName"><div class="lb-in"><img id="lbImg" alt=""><div class="lb-t"><h2 id="lbName"></h2><p id="lbText"></p><button class="btn" id="lbClose" data-lb="close">Затвори</button></div></div></div>
 
 <script>
 {
@@ -442,6 +476,71 @@ function load(d){
   return f;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* ---------- card images: cut from the owner's own rulebook PDF, stored only on this device ---------- */
+const RULES_URL='https://boardgame.bg/%D0%B2%D1%8A%D1%80%D0%BA%D0%BE%D0%BB%D0%B0%D1%86%D0%B8-%D0%B3%D0%BE%D0%BB%D1%8F%D0%BC%D0%B0-%D0%BA%D1%83%D1%82%D0%B8%D1%8F-%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0.pdf';
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+/* [page, x0, y0, x1, y1] in PDF points, top-left origin, measured on the 2024 Bulgarian rulebook */
+const CROPS={card:{cupid:[9,18.5,21.4,121.9,173.7],priest:[10,18.5,21.4,121.9,173.7],werewolf:[11,18.5,21.4,121.9,173.7],seer:[12,18.5,21.4,121.9,173.7],oracle:[13,18.5,21.4,121.9,173.7],witch:[14,18.5,21.4,121.9,173.7],healer:[15,18.5,87.6,121.9,239.9],investigator:[16,18.5,21.4,121.9,173.7],slayer:[17,18.5,21.4,121.9,173.7],smith:[18,18.5,22.1,121.9,174.4],hunter:[19,18.5,180.4,121.9,332.7],redhood:[20,18.5,22.1,121.9,174.4],cook:[21,18.5,22.1,121.9,174.4],mayor:[22,18.5,21.4,121.9,173.7],insomniac:[22,18.5,213,121.9,365.3],drunk:[27,18.5,21.9,121.9,174.2],vampire:[30,18.5,150.7,121.9,303],cat:[40,19.2,47.1,99.5,165.5],dog:[42,19.5,23.4,100.2,141.9]},
+ face:{vampire:[32,18.8,47.2,83.6,112],witch:[32,18.8,173,83.6,237.8],werewolf:[33,19.5,21.7,84.3,86.5],seer:[33,19.5,158.4,84.3,223.2],cook:[34,18.8,21.7,83.6,86.5],mayor:[34,16.3,132.2,81.1,197],smith:[35,18.8,21.7,83.6,86.5],cupid:[35,18.8,134.3,83.6,199.1],healer:[36,18.8,21.7,83.6,86.5],hunter:[36,18.8,158.4,83.6,223.2],insomniac:[36,18.8,242.4,83.6,307.2],oracle:[37,18.8,21.7,83.6,86.5],drunk:[37,18.8,183.9,83.6,248.7],priest:[38,18.8,21.7,83.6,86.5],investigator:[38,18.8,230.7,83.6,295.5],slayer:[39,18.8,21.7,83.6,86.5],redhood:[39,18.8,134.3,83.6,199.1],villager:[38,19.8,160.5,68.1,208.7],cat:[40,26,70,93,137],dog:[42,27,50,92,115]}};
+const IMG={},IMP={busy:false,msg:''};
+const DB={
+  open(){return new Promise((ok,no)=>{const r=indexedDB.open('vrk-karti',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
+  async all(){const db=await DB.open();return new Promise((ok,no)=>{const out={},q=db.transaction('img').objectStore('img').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out[c.key]=c.value;c.continue()}else ok(out)};q.onerror=()=>no(q.error)})},
+  async put(k,v){const db=await DB.open();return new Promise((ok,no)=>{const tx=db.transaction('img','readwrite');tx.objectStore('img').put(v,k);tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error)})},
+  async clear(){const db=await DB.open();return new Promise((ok,no)=>{const tx=db.transaction('img','readwrite');tx.objectStore('img').clear();tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error)})}
+};
+async function loadImgs(){
+  let all={};try{all=await DB.all()}catch(e){return}
+  for(const k of Object.keys(IMG)){for(const u of Object.values(IMG[k]))URL.revokeObjectURL(u);delete IMG[k]}
+  for(const [key,blob] of Object.entries(all)){const [role,kind]=String(key).split(':');if(R[role]&&blob instanceof Blob)(IMG[role]=IMG[role]||{})[kind]=URL.createObjectURL(blob)}
+}
+const imgOf=(k,pref)=>IMG[k]&&(IMG[k][pref]||IMG[k].card||IMG[k].face);
+function face(k,zoom=true){const u=IMG[k]&&(IMG[k].face||IMG[k].card);return u?`<img class="face" src="${u}" alt="" ${zoom?`data-card="${k}"`:''}>`:ic(R[k].t)}
+function openCard(k){
+  const u=imgOf(k,'card'),im=$('#lbImg');
+  im.hidden=!u;if(u){im.src=u;im.classList.toggle('round',!IMG[k].card)}im.alt='Карта '+R[k].n;
+  $('#lbName').textContent=`${R[k].n} ${sgn(R[k].v)}`;$('#lbText').textContent=R[k].a;
+  $('#lb').hidden=false;$('#lbClose').focus();
+}
+const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Не може да се зареди четецът за PDF – проверете интернета.'));document.head.appendChild(s)});
+const toBlob=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('Изображението не може да се запази.')),'image/jpeg',.86));
+async function importPdf(file){
+  const say=t=>{IMP.msg=t;const el=$('#imgStatus');if(el)el.textContent=t};
+  IMP.busy=true;say('Зареждане…');render();
+  try{
+    if(!window.pdfjsLib){say('Зареждане на четеца за PDF…');await loadScript(PDFJS+'pdf.min.js');await loadScript(PDFJS+'pdf.worker.min.js')}
+    const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:true,useSystemFonts:false}).promise;
+    const bad=new Error('Това не прилича на книжката с правила на Върколаци: Голяма кутия (изданието от 2024 г.).');
+    if(doc.numPages<42)throw bad;
+    const txt=(await (await doc.getPage(9)).getTextContent()).items.map(i=>i.str).join('');
+    if(!txt.includes('Купидон'))throw bad;
+    const jobs={};for(const kind of ['card','face'])for(const [r,[pg,...rect]] of Object.entries(CROPS[kind]))(jobs[pg]=jobs[pg]||[]).push({kind,r,rect});
+    const pages=Object.keys(jobs).map(Number).sort((a,b)=>a-b),SC=4;let n=0;
+    for(const pg of pages){
+      say(`Изрязване на картите… страница ${++n} от ${pages.length}`);
+      const page=await doc.getPage(pg),vp=page.getViewport({scale:SC}),cv=document.createElement('canvas');
+      cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
+      await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+      for(const j of jobs[pg]){const [x0,y0,x1,y1]=j.rect,w=Math.round((x1-x0)*SC),h=Math.round((y1-y0)*SC),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(cv,Math.round(x0*SC),Math.round(y0*SC),w,h,0,0,w,h);await DB.put(`${j.r}:${j.kind}`,await toBlob(c))}
+      page.cleanup();cv.width=cv.height=0;
+    }
+    await doc.destroy();await loadImgs();
+    say('Готово – картинките са запазени на това устройство.');toast('Картите са заредени');
+  }catch(e){say(e.message||'Неуспешно зареждане.')}
+  IMP.busy=false;render();
+}
+const fileImg=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('img'));im.src=URL.createObjectURL(f)});
+async function ownPhoto(k,file){
+  try{
+    const im=await fileImg(file),W=im.naturalWidth,H=im.naturalHeight,sc=Math.min(1,760/Math.max(W,H)),c=document.createElement('canvas');
+    c.width=Math.round(W*sc);c.height=Math.round(H*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const s=Math.min(W,H)*.72,f=document.createElement('canvas');f.width=f.height=300;
+    f.getContext('2d').drawImage(im,(W-s)/2,clamp(H*.42-s/2,0,H-s),s,s,0,0,300,300);
+    await DB.put(k+':card',await toBlob(c));await DB.put(k+':face',await toBlob(f));URL.revokeObjectURL(im.src);
+    await loadImgs();toast('Снимката е запазена');render();
+  }catch(e){toast('Снимката не може да се запази')}
+}
+function arm(el,txt){if(el.dataset.armed)return true;el.dataset.armed='1';const old=el.textContent;el.textContent=txt||'Сигурни ли сте? Натиснете пак';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent=old}},3000);return false}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2200)}
 
 /* ---------- setup: balancing ---------- */
@@ -534,7 +633,7 @@ function drawScale(t){
   <circle cx="200" cy="78" r="9" fill="#f0dc9c" stroke="#5b4722" stroke-width="2"/>`;
 }
 function verdict(sum,exp){const r=RANGE[exp];if(sum>=r.a&&sum<=r.b)return['good',`Балансирано за ${r.l}`];if(sum>r.b)return['bad',sum-r.b<=3?'Леко в полза на селото':'Силно в полза на селото'];return['bad',r.a-sum<=3?'Леко в полза на злото':'Силно в полза на злото']}
-function deckRow(k,c){return `<div class="drow">${ic(R[k].t)}<span class="dn">${R[k].n}</span><span class="dv">${sgn(R[k].v)}</span><span class="cnt"><button data-act="dk:${k}:-1" aria-label="Една карта ${esc(R[k].n)} по-малко">−</button><b>${c}</b><button data-act="dk:${k}:1" aria-label="Една карта ${esc(R[k].n)} повече" ${c>=R[k].max?'disabled':''}>+</button></span></div>`}
+function deckRow(k,c){return `<div class="drow">${face(k)}<span class="dn">${R[k].n}</span><span class="dv">${sgn(R[k].v)}</span><span class="cnt"><button data-act="dk:${k}:-1" aria-label="Една карта ${esc(R[k].n)} по-малко">−</button><b>${c}</b><button data-act="dk:${k}:1" aria-label="Една карта ${esc(R[k].n)} повече" ${c>=R[k].max?'disabled':''}>+</button></span></div>`}
 function deckHTML(){
   const st=S.setup,d=st.deck||{};let h='';
   for(const [t,label] of [['village','Селото'],['wolves','Върколаци'],['vamps','Вампири'],['drunk','Неясна принадлежност']]){
@@ -552,9 +651,9 @@ function deckHTML(){
 }
 function poolHTML(){
   const st=S.setup,lab={ok:'може',must:'задължително',no:'без'};
-  const row=k=>{const s=st.pool[k],dis=k==='dog'&&!st.openMayor,dm=k==='mayor'&&st.openMayor;return `<button class="prow st-${dis?'no':s}" data-act="pool:${k}" ${dis||dm?'disabled':''}>${ic(R[k].t)}<span><span class="pn">${R[k].n}</span>${dis?'<small>Само с открит кмет</small>':dm?'<small>Открита карта – избира се с гласуване</small>':R[k].rule?`<small>${R[k].rule}</small>`:''}</span><span class="pv">${sgn(R[k].v)}</span><span class="pill">${dm?'открит':lab[dis?'no':s]}</span></button>`};
+  const row=k=>{const s=st.pool[k],dis=k==='dog'&&!st.openMayor,dm=k==='mayor'&&st.openMayor;return `<button class="prow st-${dis?'no':s}" data-act="pool:${k}" ${dis||dm?'disabled':''}>${face(k,false)}<span><span class="pn">${R[k].n}</span>${dis?'<small>Само с открит кмет</small>':dm?'<small>Открита карта – избира се с гласуване</small>':R[k].rule?`<small>${R[k].rule}</small>`:''}</span><span class="pv">${sgn(R[k].v)}</span><span class="pill">${dm?'открит':lab[dis?'no':s]}</span></button>`};
   const g=(title,ks)=>`<div class="pgroup"><h3>${title}</h3>${ks.map(row).join('')}</div>`;
-  return g('На страната на селото',SPECIALS.filter(k=>R[k].t==='village'&&!R[k].promo))+g('Неясна принадлежност',['drunk'])+g('Промо карти',['cat','dog']);
+  return (Object.keys(IMG).length?'':`<p class="hint">Картинките на картите може да добавите от раздела <a href="#roles" style="color:var(--moon)">Персонажи</a>.</p>`)+g('На страната на селото',SPECIALS.filter(k=>R[k].t==='village'&&!R[k].promo))+g('Неясна принадлежност',['drunk'])+g('Промо карти',['cat','dog']);
 }
 function renderSetup(){
   const st=S.setup;if(!st.deck&&!st.err)gen();
@@ -663,7 +762,7 @@ function nightSteps(){
   }
   if(g.round===2&&inGame('drunk')){
     const cand=people().filter(p=>p.alive&&!p.wasCat&&(p.id===g.drunkId||!p.role||p.role==='villager'||p.role==='drunk'));
-    add('drunk',`<p class="meta">Покажете му отделената карта: <span class="rl" style="color:${TEAMS[R[g.extra]?.t||'village'].c}">${R[g.extra]?.n||'—'}</span>. Кой е Пияницата?</p>`+chipsHTML(cand,'drunk',g.drunkId==null?[]:[g.drunkId])+`<p class="note">От тази нощ играчът играе новия персонаж и се събужда с него.</p>`,'само втората нощ');
+    add('drunk',`<p class="meta">Покажете му отделената карта: <span class="rl" style="color:${TEAMS[R[g.extra]?.t||'village'].c}">${R[g.extra]?.n||'—'}</span>. Кой е Пияницата?</p>`+`<button class="btn" data-card="${g.extra}">Покажи картата на цял екран</button>`+chipsHTML(cand,'drunk',g.drunkId==null?[]:[g.drunkId])+`<p class="note">От тази нощ играчът играе новия персонаж и се събужда с него.</p>`,'само втората нощ');
   }
   if(r1&&inGame('cupid'))add('cupid',whoHTML('cupid')+`<p class="meta">Влюбените (двама):</p>`+multiHTML('cupid',2,people().filter(p=>p.alive)),'само първата нощ');
   if(wakes('priest'))add('priest',whoHTML('priest')+(g.used.bless?`<p class="note">Благословията вече е използвана.</p>`:`<p class="meta">Благословия (по желание, веднъж в играта):</p>`+pickHTML('bless',targets(selfIds('priest')))));
@@ -709,7 +808,7 @@ function nightView(){
   h+=`<div class="read"><p class="lbl">Прочетете на глас</p>${g.round===1?`<p>${esc(st.intro)}</p>`:''}<p>${line('night',g.round,'')}</p><p>${SAY.sleep}</p></div>`;
   if(g.openMayor&&g.mayorId==null)h+=`<div class="alert"><h3>Изберете кмета</h3><p>Преди първата нощ играчите избират кмета с открито гласуване${G().players.some(p=>p.isDog)?'. Той получава и кучето пазач':''}.</p>${chipsHTML(people().filter(p=>p.alive),'om',[])}</div>`;
   const steps=nightSteps();
-  h+=steps.map((s,i)=>`<article class="step"><header><span class="num">${i+1}</span>${ic(R[s.role].t)}<h3>${s.role==='werewolf'?'Върколаци':s.role==='vampire'?'Вампири':R[s.role].n}</h3>${s.when?`<span class="when">${s.when}</span>`:''}</header><p class="say">${SAY[s.role==='cat'&&g.round>1?'catN':s.role==='cat'?'cat1':s.role]}</p>${s.body}</article>`).join('');
+  h+=steps.map((s,i)=>`<article class="step"><header><span class="num">${i+1}</span>${face(s.role)}<h3>${s.role==='werewolf'?'Върколаци':s.role==='vampire'?'Вампири':R[s.role].n}</h3>${s.when?`<span class="when">${s.when}</span>`:''}</header><p class="say">${SAY[s.role==='cat'&&g.round>1?'catN':s.role==='cat'?'cat1':s.role]}</p>${s.body}</article>`).join('');
   if(!steps.length)h+=`<p class="hint">Няма персонажи, които да се събуждат тази нощ.</p>`;
   h+=`<button class="primary big" data-act="morning">Утро – виж какво се случи</button>`;
   return h;
@@ -755,7 +854,7 @@ function toMorning(){
 function deathsHTML(list,bite){
   return list.map((d,i)=>{const p=P(d.id),role=p.isDog?'':`<span class="rl" style="color:${TEAMS[R[p.role]?.t||'village'].c}">${p.role?R[p.role].n:'роля неотбелязана'}</span>`;
     const fl=d.cause==='wolves'?line('death',G().round+i,p.name):d.cause==='bite'?line('bite',G().round+i,p.name):d.cause==='lynch'?line('lynch',G().round,p.name):'';
-    return `<div class="death"><span class="nm">${nm(p)}</span> <span class="cs">– ${CAUSE[d.cause]}</span> · ${role}${fl?`<p class="flav">${fl}</p>`:''}</div>`}).join('');
+    return `<div class="death">${p.isDog?face('dog'):p.role?face(p.role):ic('village')}<div><span class="nm">${nm(p)}</span> <span class="cs">– ${CAUSE[d.cause]}</span> · ${role}${fl?`<p class="flav">${fl}</p>`:''}</div></div>`}).join('');
 }
 function promptsHTML(){
   const g=G();return g.prompts.map((pr,i)=>{const p=P(pr.id);
@@ -810,7 +909,7 @@ function sideHTML(){
   let h=`<div class="panel"><div class="ph2"><h2>Играчи</h2><button class="mini" data-act="hide">${S.hide?'Покажи ролите':'Скрий ролите'}</button></div><p class="note" style="margin-top:0">По реда, в който седят.</p><ol class="plist ${S.hide?'blur':''}">`;
   g.players.forEach((p,i)=>{
     const tags=[p.lover?'<span class="tag" title="Влюбени">♥</span>':'',p.blessed?'<span class="tag" title="Благословен">✝</span>':'',g.catOwner===p.id&&!g.catGone?'<span class="tag">котка</span>':'',g.openMayor&&g.mayorId===p.id?'<span class="tag">кмет</span>':'',g.drunkId===p.id?'<span class="tag">бивш пияница</span>':''].join('');
-    h+=`<li class="${p.alive?'':'dead'}"><span class="seat">${p.isDog?'':i+1}</span><span class="pname">${nm(p)}</span><button class="mini" data-act="life:${p.id}">${p.alive?'жив':'мъртъв'}</button><span class="pr">${p.isDog?'<span class="note" style="margin:0">открита карта</span>':`<select class="rsel" data-role="${p.id}" aria-label="Роля на ${esc(p.name)}">${opts(p.role)}</select>`}${tags}</span></li>`;
+    h+=`<li class="${p.alive?'':'dead'}"><span class="seat">${p.isDog?'':i+1}</span><span class="pname">${nm(p)}</span><button class="mini" data-act="life:${p.id}">${p.alive?'жив':'мъртъв'}</button><span class="pr">${p.role&&IMG[p.role]?face(p.role):''}${p.isDog?'<span class="note" style="margin:0">открита карта</span>':`<select class="rsel" data-role="${p.id}" aria-label="Роля на ${esc(p.name)}">${opts(p.role)}</select>`}${tags}</span></li>`;
   });
   h+=`</ol><details class="log"><summary>Бележник (${g.log.length})</summary><ol reversed>${g.log.slice().reverse().map(l=>`<li>${esc(l)}</li>`).join('')}</ol></details></div>`;
   return h;
@@ -845,8 +944,10 @@ function renderStories(){
 }
 function renderRoles(){
   const nightNo={};NIGHT.forEach(([k],i)=>nightNo[k]=k==='cat'?'първа':String(i-1));
-  let h=`<h1>Персонажи от Голямата кутия</h1><p class="lead">Стойностите са от картите със стойности: положителните помагат на селото, отрицателните – на върколаците и вампирите. Сборът на раздадените карти трябва да е близо до 0.</p><div class="rwrap"><div class="rgrid">`;
-  h+=ORDER.map(k=>{const r=R[k],nn=NIGHT.find(([x])=>x===k);return `<article class="rc"><header><svg style="color:${TEAMS[r.t].c}"><use href="#i-${TEAMS[r.t].i}"/></svg><h3>${r.n}</h3><span class="val" style="color:${r.v>0?'var(--vil)':'var(--wolf)'}">${sgn(r.v)}</span></header><div class="facts"><span>${TEAMS[r.t].n}</span><span>${r.max} в кутията</span>${nn?`<span>нощ: ${nightNo[k]}${nn[1]&&k!=='cat'?' – '+nn[1]:''}</span>`:''}${r.promo?'<span>промо</span>':''}</div><p>${esc(r.a)}</p>${r.rule?`<p class="rule">${esc(r.rule)}</p>`:''}</article>`}).join('');
+  const have=ORDER.filter(k=>IMG[k]).length,fan=['werewolf','seer','witch','vampire'].filter(k=>IMG[k]&&IMG[k].card);
+  let h=`<h1>Персонажи от Голямата кутия</h1><p class="lead">Стойностите са от картите със стойности: положителните помагат на селото, отрицателните – на върколаците и вампирите. Сборът на раздадените карти трябва да е близо до 0.</p>`;
+  h+=`<section class="panel imgp"><div><h2>Картинки на картите</h2><p>${have?`Заредени са картинки за ${have} от ${ORDER.length} персонажа. Пазят се само на това устройство. Докоснете картинка, за да я видите на цял екран.`:'Приложението може да изреже картите от книжката с правила (PDF), която имате. Картинките остават само на това устройство и не се качват никъде.'}</p><div class="row"><label class="${have?'btn':'primary'} filebtn ${IMP.busy?'dis':''}">${have?'Зареди отново от PDF':'Избери PDF с правилата'}<input type="file" id="pdfIn" accept="application/pdf,.pdf" ${IMP.busy?'disabled':''}></label><a class="btn" href="${RULES_URL}" target="_blank" rel="noopener">Изтегли книжката</a>${have?'<button class="mini" data-act="clearimg">Изтрий картинките</button>':''}</div><p class="hint" id="imgStatus" role="status">${esc(IMP.msg||'Може да сложите и своя снимка за всеки персонаж – бутон „Своя снимка“ при картата.')}</p></div>${fan.length?`<div class="fan">${fan.map(k=>`<img src="${IMG[k].card}" alt="Карта ${R[k].n}" data-card="${k}">`).join('')}</div>`:''}</section><div class="rwrap"><div class="rgrid ${have?'imgs':''}">`;
+  h+=ORDER.map(k=>{const r=R[k],nn=NIGHT.find(([x])=>x===k),u=imgOf(k,'card');return `<article class="rc"><header><svg style="color:${TEAMS[r.t].c}"><use href="#i-${TEAMS[r.t].i}"/></svg><h3>${r.n}</h3><span class="val" style="color:${r.v>0?'var(--vil)':'var(--wolf)'}">${sgn(r.v)}</span></header><div class="facts"><span>${TEAMS[r.t].n}</span><span>${r.max} в кутията</span>${nn?`<span>нощ: ${nightNo[k]}${nn[1]&&k!=='cat'?' – '+nn[1]:''}</span>`:''}${r.promo?'<span>промо</span>':''}</div><div class="rcb">${u?`<img class="cardimg ${IMG[k].card?'':'round'}" src="${u}" alt="Карта ${r.n}" data-card="${k}">`:''}<p>${esc(r.a)}</p>${r.rule?`<p class="rule">${esc(r.rule)}</p>`:''}<label class="mini filebtn">Своя снимка<input type="file" accept="image/*" data-photo="${k}" aria-label="Своя снимка за ${esc(r.n)}"></label></div></article>`}).join('');
   h+=`</div><aside><div class="panel"><h2>Ред на събуждане</h2><ol class="order">${NIGHT.map(([k,w],i)=>`<li><span>${k==='cat'?'·':i-1}</span><div>${k==='werewolf'?'Върколаци':k==='vampire'?'Вампири':R[k].n}${w?` <small>– ${w}</small>`:''}</div></li>`).join('')}</ol><p class="hint">Мъртвите не се събуждат. Убиецът без умение и Ковачът след меча също се пропускат.</p></div><div class="panel" style="margin-top:18px"><h2>Съвети за модератора</h2><ul class="tips"><li>Говорете към цялата маса, не към конкретен играч.</li><li>Не казвайте „той“ или „тя“ за играчите – издава кой се е събудил.</li><li>Когато докосвате влюбените или получателя на меча, обиколете всички.</li><li>Казвайте „заспивайте“ дори когато върколаците не са избрали жертва.</li><li>За ухапаните от вампир не казвайте нищо до края на деня.</li><li>Оставете разгорещените спорове, но подканвайте тихите групи да номинират.</li></ul></div></aside></div>`;
   $('#roles').innerHTML=h;
 }
@@ -864,6 +965,8 @@ function commit(){save();render()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
+  if(e.target.id==='lb'||e.target.closest('[data-lb="close"]')){$('#lb').hidden=true;return}
+  const cd=e.target.closest('[data-card]');if(cd&&!cd.closest('#lb')){openCard(cd.dataset.card);return}
   const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
   const [a,x,y,z]=el.dataset.act.split(':');const st=S.setup,g=S.game;
   if(a==='n'){st.n=clamp(st.n+ +x,5,50);gen();return commit()}
@@ -876,7 +979,8 @@ document.addEventListener('click',async e=>{
   if(a==='story'){S.story=x;return commit()}
   if(a==='apply'){const s=STORIES.find(q=>q.id===x);S.story=x;if(s.set.mode)st.mode=s.set.mode;if(s.set.exp)st.exp=s.set.exp;if(s.set.dens)st.dens=s.set.dens;for(const k of SPECIALS)if(st.pool[k]==='must')st.pool[k]='ok';s.must.forEach(k=>st.pool[k]='must');gen();save();toast('Подготовката е нагласена');location.hash='#setup';return render()}
   if(a==='start'){newGame();window.scrollTo(0,0);return commit()}
-  if(a==='newgame'){if(el.dataset.armed){S.game=null;S.hist=[];window.scrollTo(0,0);return commit()}el.dataset.armed='1';const old=el.textContent;el.textContent='Сигурни ли сте? Натиснете пак';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent=old}},3000);return}
+  if(a==='newgame'){if(!arm(el))return;S.game=null;S.hist=[];window.scrollTo(0,0);return commit()}
+  if(a==='clearimg'){if(!arm(el,'Изтрий – натиснете пак'))return;try{await DB.clear()}catch(err){}await loadImgs();IMP.msg='Картинките са изтрити от това устройство.';return render()}
   if(a==='hide'){S.hide=!S.hide;return commit()}
   if(!g)return;
   if(a==='who'){const p=P(pid(y)),cnt=g.deck[x]||0;if(p.role===x)p.role=null;else if(!p.role&&holders(x).length<cnt)p.role=x;return commit()}
@@ -907,6 +1011,8 @@ document.addEventListener('change',e=>{
   if(t.id==='extraSel'){st.extra=t.value;return commit()}
   if(t.id==='addRole'&&t.value){const d=st.deck||(st.deck={});d[t.value]=(d[t.value]||0)+1;if(t.value==='drunk'&&!st.extra)st.extra=pick(extraCands(st));return commit()}
   if(t.id==='storySel'){S.story=t.value;return commit()}
+  if(t.id==='pdfIn'&&t.files&&t.files[0]){const f=t.files[0];t.value='';importPdf(f);return}
+  if(t.dataset.photo&&t.files&&t.files[0]){const f=t.files[0];t.value='';ownPhoto(t.dataset.photo,f);return}
   if(t.dataset.role!=null&&S.game){const p=P(pid(t.dataset.role));p.role=t.value||null;return commit()}
 });
 document.addEventListener('input',e=>{
@@ -915,8 +1021,9 @@ document.addEventListener('input',e=>{
   if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;save()}
 });
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#lb').hidden)$('#lb').hidden=true});
 
-function start(d){S=load(d);if(!S.setup.deck)gen();render()}
+function start(d){S=load(d);if(!S.setup.deck)gen();render();loadImgs().then(()=>{if(Object.keys(IMG).length)render()})}
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>JSON.parse(JSON.stringify(S)))}catch(e){}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);else start(window.claude&&window.claude.hot?window.claude.hot.data:null);
 }
